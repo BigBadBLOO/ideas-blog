@@ -1179,8 +1179,10 @@
     "link": "https://kvestovichok.ru/konkursy-i-igry/konkursy-na-novyj-god-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=konkursy-na-novyj-god-dlya-detej-8",
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-novyj-god-dlya-detej/8.png",
     "imagePath": "public/pins/konkursy-na-novyj-god-dlya-detej/8.png",
-    "status": "pending",
-    "scheduledFor": "2026-11-28T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-11-28T20:00:00+03:00",
+    "pinId": "617626536449076477",
+    "publishedAt": "2026-11-28T22:47:17.155Z"
   },
   {
     "id": "novogodnij-kvest-dlya-detej-8",
