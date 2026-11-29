@@ -37,6 +37,7 @@ pnpm stats webmaster      # сколько страниц в поиске Янд
 pnpm pinterest list       # доски и опубликованные пины
 pnpm telegram check       # подписчики канала и права бота
 pnpm vk check             # подписчики группы ВК
+node --use-system-ca --env-file=.env scripts/bot-stats.mjs 7   # воронка бота: старт → подписка → PDF
 ```
 
 ### По сезону

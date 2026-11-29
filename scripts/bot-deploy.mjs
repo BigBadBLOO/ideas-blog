@@ -14,7 +14,7 @@ if (!CF_ACCOUNT_ID || !CF_API_TOKEN || !TELEGRAM_BOT_TOKEN) {
     process.exit(1);
 }
 
-const API = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/workers`;
+const API = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}`;
 
 async function cloudflare(path, { method = 'GET', body, json } = {}) {
     const response = await fetch(`${API}${path}`, {
@@ -32,7 +32,17 @@ async function cloudflare(path, { method = 'GET', body, json } = {}) {
     return data.result;
 }
 
+// KV для счётчиков воронки бота (scripts/bot-stats.mjs); создаётся при первом деплое
+async function statsNamespace() {
+    const title = `${WORKER}-stats`;
+    const namespaces = await cloudflare('/storage/kv/namespaces?per_page=100');
+    const existing = namespaces.find((namespace) => namespace.title === title);
+
+    return existing?.id ?? (await cloudflare('/storage/kv/namespaces', { method: 'POST', json: { title } })).id;
+}
+
 try {
+    const statsId = await statsNamespace();
     const form = new FormData();
     form.append(
         'metadata',
@@ -42,15 +52,16 @@ try {
             bindings: [
                 { type: 'plain_text', name: 'TELEGRAM_CHANNEL', text: CHANNEL },
                 { type: 'secret_text', name: 'TELEGRAM_BOT_TOKEN', text: TELEGRAM_BOT_TOKEN },
+                { type: 'kv_namespace', name: 'STATS', namespace_id: statsId },
             ],
         }),
     );
     form.append('worker.js', new Blob([await readFile('bot/worker.js')], { type: 'application/javascript+module' }), 'worker.js');
-    await cloudflare(`/scripts/${WORKER}`, { method: 'PUT', body: form });
+    await cloudflare(`/workers/scripts/${WORKER}`, { method: 'PUT', body: form });
     console.log('✓ Воркер загружен');
 
-    await cloudflare(`/scripts/${WORKER}/subdomain`, { method: 'POST', json: { enabled: true } });
-    const { subdomain } = await cloudflare('/subdomain');
+    await cloudflare(`/workers/scripts/${WORKER}/subdomain`, { method: 'POST', json: { enabled: true } });
+    const { subdomain } = await cloudflare('/workers/subdomain');
     const url = `https://${WORKER}.${subdomain}.workers.dev`;
 
     const secret = createHash('sha256').update(`webhook:${TELEGRAM_BOT_TOKEN}`).digest('hex').slice(0, 32);

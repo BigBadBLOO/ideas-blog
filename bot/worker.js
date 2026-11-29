@@ -3,7 +3,7 @@
 // Не в Яндекс Облаке: связь между российскими облаками и серверами Telegram заблокирована в обе стороны.
 // Сайт ведёт на t.me/kvestovichok_bot?start=<slug товара>. Бот проверяет подписку на канал и копирует
 // пользователю пост канала с PDF — файлы отдельно не храним.
-// Env: TELEGRAM_BOT_TOKEN (секрет), TELEGRAM_CHANNEL (@kvestovichok)
+// Env: TELEGRAM_BOT_TOKEN (секрет), TELEGRAM_CHANNEL (@kvestovichok), STATS (KV: счётчики воронки, см. scripts/bot-stats.mjs)
 
 // slug товара на сайте → пост канала с PDF (messageId из content-src/telegram/posts.json)
 const QUESTS = {
@@ -26,7 +26,18 @@ async function webhookSecret(token) {
 const questButtons = () =>
     Object.entries(QUESTS).map(([slug, quest]) => [{ text: `${quest.title} · ${quest.ages}`, callback_data: `get:${slug}` }]);
 
-function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL }) {
+// Счётчики воронки по дням: «<дата>:<событие>» → число. Гонка при одновременных апдейтах возможна, для
+// наших объёмов это погрешность в единицы.
+async function track(stats, event) {
+    if (!stats) {
+        return;
+    }
+    const key = `${new Date().toISOString().slice(0, 10)}:${event}`;
+    await stats.put(key, String(Number((await stats.get(key)) ?? 0) + 1));
+}
+
+function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, STATS }, waitUntil = () => {}) {
+    const count = (event) => waitUntil(track(STATS, event).catch(() => {}));
     const channelUrl = `https://t.me/${TELEGRAM_CHANNEL.replace(/^@/, '')}`;
 
     async function callApi(method, body) {
@@ -64,6 +75,8 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL }) {
         const quest = QUESTS[slug];
 
         if (!(await isSubscribed(userId))) {
+            count(prompt ? 'gate' : 'check_fail');
+
             if (!prompt) {
                 return false;
             }
@@ -85,6 +98,8 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL }) {
             return false;
         }
 
+        // delivered_new — выдали после «Я подписался», то есть подписка пришла через бота
+        count(prompt ? 'delivered' : 'delivered_new');
         await callApi('copyMessage', { chat_id: chatId, from_chat_id: TELEGRAM_CHANNEL, message_id: quest.messageId });
         await callApi('sendMessage', {
             chat_id: chatId,
@@ -99,6 +114,10 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL }) {
         if (update.message?.text) {
             const { chat, from, text } = update.message;
             const payload = text.startsWith('/start') ? text.split(/\s+/)[1] : undefined;
+
+            if (text.startsWith('/start')) {
+                count(payload && QUESTS[payload] ? 'start_quest' : 'start');
+            }
 
             return payload && QUESTS[payload] ? deliver(chat.id, from.id, payload) : sendMenu(chat.id);
         }
@@ -124,13 +143,13 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL }) {
 }
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         if (request.method !== 'POST' || request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== (await webhookSecret(env.TELEGRAM_BOT_TOKEN))) {
             return new Response('forbidden', { status: 403 });
         }
 
         try {
-            await createBot(env)(await request.json());
+            await createBot(env, (promise) => ctx.waitUntil(promise))(await request.json());
         } catch (error) {
             // Отвечаем 200, чтобы Telegram не повторял апдейт бесконечно; ошибка остаётся в логах воркера
             console.error(error.message);
