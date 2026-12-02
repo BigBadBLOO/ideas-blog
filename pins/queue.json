@@ -1224,8 +1224,10 @@
     "link": "https://kvestovichok.ru/prazdniki/pismo-dedu-morozu-shablon/?utm_source=pinterest&utm_medium=pin&utm_content=pismo-dedu-morozu-shablon-6",
     "imageUrl": "https://kvestovichok.ru/pins/pismo-dedu-morozu-shablon/6.png",
     "imagePath": "public/pins/pismo-dedu-morozu-shablon/6.png",
-    "status": "pending",
-    "scheduledFor": "2026-11-30T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-11-30T20:00:00+03:00",
+    "pinId": "617626536449134145",
+    "publishedAt": "2026-12-02T02:26:42.146Z"
   },
   {
     "id": "kvest-dlya-detej-na-den-rozhdeniya-doma-8",
@@ -1237,8 +1239,10 @@
     "link": "https://kvestovichok.ru/kvesty/kvest-dlya-detej-na-den-rozhdeniya-doma/?utm_source=pinterest&utm_medium=pin&utm_content=kvest-dlya-detej-na-den-rozhdeniya-doma-8",
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-na-den-rozhdeniya-doma/8.png",
     "imagePath": "public/pins/kvest-dlya-detej-na-den-rozhdeniya-doma/8.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-01T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-01T09:00:00+03:00",
+    "pinId": "617626536449134146",
+    "publishedAt": "2026-12-02T02:26:43.584Z"
   },
   {
     "id": "novogodnij-kvest-dlya-detej-8",
