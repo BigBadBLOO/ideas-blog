@@ -1254,8 +1254,10 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnij-kvest-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnij-kvest-dlya-detej-8",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnij-kvest-dlya-detej/8.png",
     "imagePath": "public/pins/novogodnij-kvest-dlya-detej/8.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-01T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-01T14:00:00+03:00",
+    "pinId": "617626536449154175",
+    "publishedAt": "2026-12-03T07:17:47.598Z"
   },
   {
     "id": "zadaniya-dlya-kvesta-8",
@@ -1267,8 +1269,10 @@
     "link": "https://kvestovichok.ru/kvesty/zadaniya-dlya-kvesta/?utm_source=pinterest&utm_medium=pin&utm_content=zadaniya-dlya-kvesta-8",
     "imageUrl": "https://kvestovichok.ru/pins/zadaniya-dlya-kvesta/8.png",
     "imagePath": "public/pins/zadaniya-dlya-kvesta/8.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-01T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-01T20:00:00+03:00",
+    "pinId": "617626536449154176",
+    "publishedAt": "2026-12-03T07:17:49.296Z"
   },
   {
     "id": "novogodnie-fanty-7",
