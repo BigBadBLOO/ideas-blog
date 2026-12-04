@@ -1284,8 +1284,10 @@
     "link": "https://kvestovichok.ru/konkursy-i-igry/novogodnie-fanty/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnie-fanty-7",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnie-fanty/7.png",
     "imagePath": "public/pins/novogodnie-fanty/7.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-02T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-02T09:00:00+03:00",
+    "pinId": "617626536449172305",
+    "publishedAt": "2026-12-04T07:19:10.501Z"
   },
   {
     "id": "novogodnie-zagadki-dlya-detej-7",
@@ -1297,8 +1299,10 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnie-zagadki-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnie-zagadki-dlya-detej-7",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnie-zagadki-dlya-detej/7.png",
     "imagePath": "public/pins/novogodnie-zagadki-dlya-detej/7.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-02T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-02T14:00:00+03:00",
+    "pinId": "617626536449172306",
+    "publishedAt": "2026-12-04T07:19:11.540Z"
   },
   {
     "id": "pismo-dedu-morozu-shablon-7",
