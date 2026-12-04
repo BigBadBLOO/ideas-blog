@@ -1314,8 +1314,10 @@
     "link": "https://kvestovichok.ru/prazdniki/pismo-dedu-morozu-shablon/?utm_source=pinterest&utm_medium=pin&utm_content=pismo-dedu-morozu-shablon-7",
     "imageUrl": "https://kvestovichok.ru/pins/pismo-dedu-morozu-shablon/7.png",
     "imagePath": "public/pins/pismo-dedu-morozu-shablon/7.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-02T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-02T20:00:00+03:00",
+    "pinId": "617626536449181261",
+    "publishedAt": "2026-12-04T19:43:13.163Z"
   },
   {
     "id": "konkursy-na-novyj-god-dlya-detej-9",
@@ -1327,8 +1329,10 @@
     "link": "https://kvestovichok.ru/konkursy-i-igry/konkursy-na-novyj-god-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=konkursy-na-novyj-god-dlya-detej-9",
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-novyj-god-dlya-detej/9.png",
     "imagePath": "public/pins/konkursy-na-novyj-god-dlya-detej/9.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-03T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-03T09:00:00+03:00",
+    "pinId": "617626536449181262",
+    "publishedAt": "2026-12-04T19:43:14.260Z"
   },
   {
     "id": "novogodnij-kvest-dlya-detej-9",
