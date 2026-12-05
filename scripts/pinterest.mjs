@@ -209,6 +209,35 @@ async function cleanup() {
     }
 }
 
+// Аналитика аккаунта за N дней: показы, сохранения, клики по пину и переходы на сайт + топ пинов по переходам.
+// Pinterest отдаёт данные с задержкой ~2 дня, поэтому период заканчивается позавчера.
+async function stats(days) {
+    const day = (offset) => new Date(Date.now() - offset * 864e5).toISOString().slice(0, 10);
+    const [start, end] = [day(days + 1), day(2)];
+    const metrics = 'IMPRESSION,SAVE,PIN_CLICK,OUTBOUND_CLICK';
+    const { all } = await callApi(`/user_account/analytics?start_date=${start}&end_date=${end}&metric_types=${metrics}`);
+    const total = all.summary_metrics;
+    const pct = (part, whole) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '—');
+    console.log(`Pinterest ${start} — ${end}:`);
+    console.log(`  показы ${total.IMPRESSION}, сохранения ${total.SAVE} (${pct(total.SAVE, total.IMPRESSION)}), ` +
+        `клики по пину ${total.PIN_CLICK}, переходы на сайт ${total.OUTBOUND_CLICK} (${pct(total.OUTBOUND_CLICK, total.IMPRESSION)} показов)`);
+
+    const queue = await readJson(QUEUE_PATH, []);
+    const byPinId = new Map(queue.filter((pin) => pin.pinId).map((pin) => [pin.pinId, pin]));
+    const { pins = [] } = await callApi(
+        `/user_account/analytics/top_pins?start_date=${start}&end_date=${end}&sort_by=OUTBOUND_CLICK&metric_types=${metrics}&num_of_pins=15`,
+    );
+    console.table(
+        pins.map(({ pin_id: id, metrics: m }) => ({
+            пин: byPinId.get(id)?.title ?? id,
+            статья: byPinId.get(id)?.article ?? '',
+            показы: m.IMPRESSION,
+            сохр: m.SAVE,
+            переходы: m.OUTBOUND_CLICK,
+        })),
+    );
+}
+
 const [command, arg] = process.argv.slice(2);
 
 if (command === 'boards') {
@@ -221,7 +250,9 @@ if (command === 'boards') {
     await demo();
 } else if (command === 'publish') {
     await publishDue(Number(arg ?? 1));
+} else if (command === 'stats') {
+    await stats(Number(arg ?? 7));
 } else {
-    console.error('Команда: boards | publish [N] | demo | list | cleanup');
+    console.error('Команда: boards | publish [N] | stats [дней] | demo | list | cleanup');
     process.exit(1);
 }

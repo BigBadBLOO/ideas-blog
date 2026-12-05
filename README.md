@@ -35,6 +35,7 @@
 pnpm stats metrika 7      # визиты, источники, страницы входа, переходы в Telegram за 7 дней
 pnpm stats webmaster      # сколько страниц в поиске Яндекса и по каким запросам показываемся
 pnpm pinterest list       # доски и опубликованные пины
+pnpm pinterest stats 7    # показы, сохранения, переходы и топ пинов (данные с задержкой 2 дня)
 pnpm telegram check       # подписчики канала и права бота
 pnpm vk check             # подписчики группы ВК
 node --use-system-ca --env-file=.env scripts/bot-stats.mjs 7   # воронка бота: старт → подписка → PDF
