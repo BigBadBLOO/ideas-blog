@@ -1,4 +1,4 @@
-// Usage: node --use-system-ca --env-file=.env scripts/bot-deploy.mjs
+// Usage: node --use-system-ca --env-file=.env scripts/bot-deploy.mjs [--profile]   (--profile — только имя и описание)
 // Деплой бота @kvestovichok_bot (bot/worker.js) в Cloudflare Workers через REST API и подключение вебхука Telegram.
 // Env: CF_ACCOUNT_ID, CF_API_TOKEN (шаблон «Edit Cloudflare Workers»), TELEGRAM_BOT_TOKEN
 
@@ -30,6 +30,42 @@ async function cloudflare(path, { method = 'GET', body, json } = {}) {
     }
 
     return data.result;
+}
+
+// Профиль бота — всё, что человек видит до нажатия «Запустить» (страница t.me и пустой чат).
+// Пока он был пуст, до старта доходила треть переходов с сайта: 55 кликов → 19 стартов (неделя до 05.12).
+const PROFILE = {
+    name: 'Квестовичок — квесты для печати',
+    short_description: 'Бесплатные квесты для детского праздника дома: PDF для печати. Нажмите «Запустить».',
+    description:
+        'Пришлю готовый квест для детского праздника в PDF — бесплатно.\n\n' +
+        'Нажмите «Запустить» внизу экрана, и через секунду квест будет в этом чате. ' +
+        'Распечатайте, спрячьте записки по квартире — и праздник готов.',
+};
+
+async function setProfile() {
+    for (const [method, field] of [
+        ['setMyName', 'name'],
+        ['setMyShortDescription', 'short_description'],
+        ['setMyDescription', 'description'],
+    ]) {
+        const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ [field]: PROFILE[field] }),
+        });
+        const data = await response.json();
+
+        if (!data.ok) {
+            throw new Error(`${method}: ${data.description}`);
+        }
+    }
+    console.log('✓ Профиль бота: имя и описание');
+}
+
+if (process.argv.includes('--profile')) {
+    await setProfile();
+    process.exit(0);
 }
 
 // KV для счётчиков воронки бота (scripts/bot-stats.mjs); создаётся при первом деплое
@@ -77,6 +113,7 @@ try {
         throw new Error(`setWebhook: ${webhook.description}`);
     }
 
+    await setProfile();
     console.log(`✓ Бот развёрнут: ${url}`);
     console.log('  Проверка: https://t.me/kvestovichok_bot?start=mini-kvest-tajna-propavshego-podarka');
 } catch (error) {

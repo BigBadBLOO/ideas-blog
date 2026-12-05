@@ -20,6 +20,7 @@ const href = quest ? `${SITE.telegramBotUrl}?start=${quest}` : SITE.telegramBotU
     <p class="telegram-cta__title">{title}</p>
     <p class="telegram-cta__text">{text}</p>
     <a class="telegram-cta__button" href={href} target="_blank" rel="noopener">Забрать в Telegram</a>
+    <p class="telegram-cta__hint">Откроется чат с ботом — нажмите «Запустить», и квест придёт через секунду.</p>
 </aside>
 
 <style>
@@ -35,6 +36,12 @@ const href = quest ? `${SITE.telegramBotUrl}?start=${quest}` : SITE.telegramBotU
         font-family: var(--font-display);
         font-size: 1.3rem;
         font-weight: 700;
+    }
+
+    .telegram-cta__hint {
+        margin: 10px 0 0;
+        font-size: 0.85rem;
+        color: var(--color-muted);
     }
 
     .telegram-cta__text {
