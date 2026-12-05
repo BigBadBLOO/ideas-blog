@@ -2,7 +2,8 @@
 //   node --use-system-ca --env-file=.env scripts/vk.mjs check               проверить ключ, группу и число подписчиков
 //   node --use-system-ca --env-file=.env scripts/vk.mjs preview <id>        показать, как пост из очереди будет выглядеть в ВК
 //   node --use-system-ca --env-file=.env scripts/vk.mjs publish [N]         повторить в ВК до N постов, уже вышедших в Telegram
-// Env: VK_GROUP_TOKEN (ключ сообщества с правом «стена»), VK_GROUP_ID (число)
+//   node --use-system-ca --env-file=.env scripts/vk.mjs stats [days=7]        охват, посетители и просмотры постов (нужен VK_USER_TOKEN)
+// Env: VK_GROUP_TOKEN (ключ сообщества с правом «стена»), VK_GROUP_ID (число), VK_USER_TOKEN (личный, только для stats)
 // Очередь общая с Telegram: content-src/telegram/posts.json. В ВК уходят посты без файла, вышедшие в Telegram
 // не раньше VK_SINCE; после публикации у поста появляется vkPostId.
 // Ключ сообщества не умеет загружать фото на стену, поэтому картинка поста — превью ссылки на статью (og:image).
@@ -19,10 +20,10 @@ if (!VK_GROUP_TOKEN || !VK_GROUP_ID) {
     process.exit(1);
 }
 
-async function callApi(method, params) {
+async function callApi(method, params, token = VK_GROUP_TOKEN) {
     const response = await fetch(`https://api.vk.com/method/${method}`, {
         method: 'POST',
-        body: new URLSearchParams({ ...params, access_token: VK_GROUP_TOKEN, v: API_VERSION }),
+        body: new URLSearchParams({ ...params, access_token: token, v: API_VERSION }),
         signal: AbortSignal.timeout(20_000),
     });
     const data = await response.json();
@@ -132,6 +133,38 @@ async function publish(limit) {
     console.log(`В ВК опубликовано ${due.filter((post) => post.vkPostId).length} из ${due.length}`);
 }
 
+// Статистика группы и просмотры постов: ключ сообщества их не видит, нужен личный токен администратора
+// группы VK_USER_TOKEN (права stats, wall, groups, offline — см. README).
+async function stats(days) {
+    const { VK_USER_TOKEN } = process.env;
+
+    if (!VK_USER_TOKEN) {
+        throw new Error('Нет VK_USER_TOKEN в .env — статистика ВК доступна только с личным токеном администратора');
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const periods = await callApi(
+        'stats.get',
+        { group_id: VK_GROUP_ID, timestamp_from: now - days * 86400, timestamp_to: now, interval: 'all', extended: 1 },
+        VK_USER_TOKEN,
+    );
+    const { reach = {}, visitors = {}, activity = {} } = periods[0] ?? {};
+    console.log(`ВК за ${days} дн.: охват ${reach.reach ?? 0} (подписчики ${reach.reach_subscribers ?? 0}), ` +
+        `посетители ${visitors.visitors ?? 0}, просмотры ${visitors.views ?? 0}, ` +
+        `подписались ${activity.subscribed ?? 0}, отписались ${activity.unsubscribed ?? 0}, лайки ${activity.likes ?? 0}`);
+
+    const { items } = await callApi('wall.get', { owner_id: `-${VK_GROUP_ID}`, count: 50 }, VK_USER_TOKEN);
+    const recent = items.filter((item) => item.date >= now - days * 86400);
+    console.table(
+        recent.map((item) => ({
+            дата: new Date(item.date * 1000).toISOString().slice(5, 10),
+            пост: item.text.split('\n')[0].slice(0, 45),
+            просмотры: item.views?.count ?? 0,
+            лайки: item.likes?.count ?? 0,
+            репосты: item.reposts?.count ?? 0,
+        })),
+    );
+}
+
 const [command, arg] = process.argv.slice(2);
 
 try {
@@ -141,8 +174,10 @@ try {
         await preview(arg);
     } else if (command === 'publish') {
         await publish(Number(arg ?? 1));
+    } else if (command === 'stats') {
+        await stats(Number(arg ?? 7));
     } else {
-        console.error('Команда: check | preview <id> | publish [N]');
+        console.error('Команда: check | preview <id> | publish [N] | stats [дней]');
         process.exit(1);
     }
 } catch (error) {
