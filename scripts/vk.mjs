@@ -2,13 +2,14 @@
 //   node --use-system-ca --env-file=.env scripts/vk.mjs check               проверить ключ, группу и число подписчиков
 //   node --use-system-ca --env-file=.env scripts/vk.mjs preview <id>        показать, как пост из очереди будет выглядеть в ВК
 //   node --use-system-ca --env-file=.env scripts/vk.mjs publish [N]         повторить в ВК до N постов, уже вышедших в Telegram
-//   node --use-system-ca --env-file=.env scripts/vk.mjs stats [days=7]        охват, посетители и просмотры постов (нужен VK_USER_TOKEN)
-// Env: VK_GROUP_TOKEN (ключ сообщества с правом «стена»), VK_GROUP_ID (число), VK_USER_TOKEN (личный, только для stats)
+//   node --use-system-ca --env-file=.env scripts/vk.mjs stats [days=7]        охват, посетители и просмотры постов (нужен вход VK ID)
+// Env: VK_GROUP_TOKEN (ключ сообщества с правом «стена»), VK_GROUP_ID (число), VK_APP_ID + .vk-oauth.json (личный вход VK ID, только для stats)
 // Очередь общая с Telegram: content-src/telegram/posts.json. В ВК уходят посты без файла, вышедшие в Telegram
 // не раньше VK_SINCE; после публикации у поста появляется vkPostId.
 // Ключ сообщества не умеет загружать фото на стену, поэтому картинка поста — превью ссылки на статью (og:image).
 
 import { readFile, writeFile } from 'node:fs/promises';
+import { getUserToken } from './lib/vk-auth.mjs';
 
 const QUEUE_PATH = 'content-src/telegram/posts.json';
 const VK_SINCE = '2026-11-11T16:00';
@@ -134,12 +135,12 @@ async function publish(limit) {
 }
 
 // Статистика группы и просмотры постов: ключ сообщества их не видит, нужен личный токен администратора
-// группы VK_USER_TOKEN (права stats, wall, groups, offline — см. README).
+// группы: VK ID (scripts/vk-oauth.mjs → .vk-oauth.json), запасной вариант — VK_USER_TOKEN.
 async function stats(days) {
-    const { VK_USER_TOKEN } = process.env;
+    const VK_USER_TOKEN = await getUserToken();
 
     if (!VK_USER_TOKEN) {
-        throw new Error('Нет VK_USER_TOKEN в .env — статистика ВК доступна только с личным токеном администратора');
+        throw new Error('Нет личного токена ВК — войдите через VK ID: node --use-system-ca --env-file=.env scripts/vk-oauth.mjs');
     }
     const now = Math.floor(Date.now() / 1000);
     const periods = await callApi(

@@ -8,3 +8,5 @@ products-pdf/
 private/
 pins/helper.html
 .pinterest-oauth.json
+.vk-oauth.json
+.vk-oauth-pending.json
