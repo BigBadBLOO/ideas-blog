@@ -2,7 +2,9 @@ name: Publish Telegram posts
 
 on:
   schedule:
-    - cron: '5 16 * * *'
+    # Пост дня — 19:00 МСК. GitHub запускает cron с опозданием до суток и иногда пропускает,
+    # поэтому запусков несколько: публикуется только то, чьё время наступило, до 3 постов — догоняем отставание
+    - cron: '5 4,10,16,19 * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,12 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/telegram.mjs check && node scripts/telegram.mjs publish 1
+      - run: node scripts/telegram.mjs check && node scripts/telegram.mjs publish 3
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: '@kvestovichok'
       # Тот же пост — в группу ВК (без файлов); ошибка ВК не мешает сохранить очередь Telegram
-      - run: node scripts/vk.mjs publish 1
+      - run: node scripts/vk.mjs publish 3
         continue-on-error: true
         env:
           VK_GROUP_TOKEN: ${{ secrets.VK_GROUP_TOKEN }}

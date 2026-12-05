@@ -17,9 +17,23 @@ if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHANNEL) {
 
 const API = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}`;
 
+// Сетевые обрывы (ECONNRESET) в GitHub Actions бывают — повторяем запрос, а не роняем публикацию
+async function fetchWithRetry(url, options, attempts = 3) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await fetch(url, options);
+        } catch (error) {
+            if (attempt >= attempts) {
+                throw error;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 3000 * attempt));
+        }
+    }
+}
+
 async function callApi(method, body) {
     const isForm = body instanceof FormData;
-    const response = await fetch(`${API}/${method}`, {
+    const response = await fetchWithRetry(`${API}/${method}`, {
         method: 'POST',
         headers: isForm ? undefined : { 'Content-Type': 'application/json' },
         body: isForm ? body : JSON.stringify(body ?? {}),
