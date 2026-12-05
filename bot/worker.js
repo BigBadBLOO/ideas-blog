@@ -118,7 +118,10 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, STATS }, waitUntil = 
 
         // Копии постов канала (is_automatic_forward) — не комментарии. Сообщения владельца «от имени канала» сохраняем:
         // это наши ответы, по ним видно, на что уже ответили.
-        if (!STATS || message.is_automatic_forward || message.from?.is_bot) {
+        // От имени канала/анонимного админа Telegram подставляет служебного бота в from — такие сообщения не отсеиваем
+        const isRealBot = message.from?.is_bot && !message.sender_chat;
+
+        if (!STATS || message.is_automatic_forward || isRealBot) {
             return;
         }
         const root = message.reply_to_message;
