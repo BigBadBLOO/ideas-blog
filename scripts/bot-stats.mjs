@@ -18,6 +18,7 @@ const EVENTS = {
     check_fail: '«Я подписался», но подписки нет',
     delivered_new: 'Подписались и получили квест',
     delivered: 'Уже были подписаны, получили квест',
+    comment: 'Комментарии под постами канала',
 };
 
 const days = Number(process.argv[2] ?? 7);
