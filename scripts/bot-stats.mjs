@@ -19,6 +19,7 @@ const EVENTS = {
     delivered_new: 'Подписались и получили квест',
     delivered: 'Уже были подписаны, получили квест',
     comment: 'Комментарии под постами канала',
+    group_message: 'Все сообщения в группе обсуждений (вкл. копии постов)',
 };
 
 const days = Number(process.argv[2] ?? 7);

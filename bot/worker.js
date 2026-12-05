@@ -114,9 +114,11 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, STATS }, waitUntil = 
     // историю чата. Разбор и ответы — на еженедельном аудите: scripts/comments.mjs. Бот должен быть админом группы,
     // иначе Telegram не присылает ему обычные сообщения.
     async function saveComment(message) {
-        const fromChannel = message.sender_chat?.username === TELEGRAM_CHANNEL.replace(/^@/, '');
+        count('group_message');
 
-        if (!STATS || message.is_automatic_forward || fromChannel || message.from?.is_bot) {
+        // Копии постов канала (is_automatic_forward) — не комментарии. Сообщения владельца «от имени канала» сохраняем:
+        // это наши ответы, по ним видно, на что уже ответили.
+        if (!STATS || message.is_automatic_forward || message.from?.is_bot) {
             return;
         }
         const root = message.reply_to_message;
