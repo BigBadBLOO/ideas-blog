@@ -143,18 +143,26 @@ async function stats(days) {
         throw new Error('Нет личного токена ВК — войдите через VK ID: node --use-system-ca --env-file=.env scripts/vk-oauth.mjs');
     }
     const now = Math.floor(Date.now() / 1000);
-    const periods = await callApi(
-        'stats.get',
-        { group_id: VK_GROUP_ID, timestamp_from: now - days * 86400, timestamp_to: now, interval: 'all', extended: 1 },
-        VK_USER_TOKEN,
-    );
-    const { reach = {}, visitors = {}, activity = {} } = periods[0] ?? {};
-    console.log(`ВК за ${days} дн.: охват ${reach.reach ?? 0} (подписчики ${reach.reach_subscribers ?? 0}), ` +
-        `посетители ${visitors.visitors ?? 0}, просмотры ${visitors.views ?? 0}, ` +
-        `подписались ${activity.subscribed ?? 0}, отписались ${activity.unsubscribed ?? 0}, лайки ${activity.likes ?? 0}`);
+    // stats.get для маленьких групп отвечает «Internal server error» — тогда показываем только посты
+    try {
+        const periods = await callApi(
+            'stats.get',
+            { group_id: VK_GROUP_ID, timestamp_from: now - days * 86400, timestamp_to: now, interval: 'all', extended: 1 },
+            VK_USER_TOKEN,
+        );
+        const { reach = {}, visitors = {}, activity = {} } = periods[0] ?? {};
+        console.log(`ВК за ${days} дн.: охват ${reach.reach ?? 0} (подписчики ${reach.reach_subscribers ?? 0}), ` +
+            `посетители ${visitors.visitors ?? 0}, просмотры ${visitors.views ?? 0}, ` +
+            `подписались ${activity.subscribed ?? 0}, отписались ${activity.unsubscribed ?? 0}`);
+    } catch (error) {
+        console.log(`Статистика группы недоступна (${error.message}) — только посты`);
+    }
 
     const { items } = await callApi('wall.get', { owner_id: `-${VK_GROUP_ID}`, count: 50 }, VK_USER_TOKEN);
     const recent = items.filter((item) => item.date >= now - days * 86400);
+    const sum = (field) => recent.reduce((total, item) => total + (item[field]?.count ?? 0), 0);
+    console.log(`Постов за ${days} дн.: ${recent.length}, просмотры ${sum('views')} ` +
+        `(в среднем ${recent.length ? Math.round(sum('views') / recent.length) : 0}), лайки ${sum('likes')}, репосты ${sum('reposts')}`);
     console.table(
         recent.map((item) => ({
             дата: new Date(item.date * 1000).toISOString().slice(5, 10),
