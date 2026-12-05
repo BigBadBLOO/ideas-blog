@@ -110,38 +110,34 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, STATS }, waitUntil = 
         return true;
     }
 
-    // Комментарий в группе обсуждений канала → пересылаем владельцу (создателю группы) в личку бота.
-    // Бот должен быть админом группы, иначе Telegram не присылает ему обычные сообщения.
-    async function notifyComment(message) {
+    // Комментарии из группы обсуждений канала сохраняем в KV (comment:<дата>:<id>) — Bot API не умеет читать
+    // историю чата. Разбор и ответы — на еженедельном аудите: scripts/comments.mjs. Бот должен быть админом группы,
+    // иначе Telegram не присылает ему обычные сообщения.
+    async function saveComment(message) {
         const fromChannel = message.sender_chat?.username === TELEGRAM_CHANNEL.replace(/^@/, '');
 
-        if (message.is_automatic_forward || fromChannel || message.from?.is_bot) {
+        if (!STATS || message.is_automatic_forward || fromChannel || message.from?.is_bot) {
             return;
         }
-
-        const admins = await callApi('getChatAdministrators', { chat_id: message.chat.id });
-        const owner = admins.find((admin) => admin.status === 'creator')?.user;
-
-        if (!owner || message.from?.id === owner.id) {
-            return;
-        }
-        count('comment');
         const root = message.reply_to_message;
-        const postId = root?.is_automatic_forward ? root.forward_origin?.message_id : undefined;
-        const author = message.sender_chat?.title ?? [message.from?.first_name, message.from?.last_name].filter(Boolean).join(' ');
-        const body = message.text ?? message.caption ?? '[фото, стикер или файл]';
-        const link = postId ? `\n\n${channelUrl}/${postId}?comment=${message.message_id}` : '';
-
-        await callApi('sendMessage', {
-            chat_id: owner.id,
-            text: `Новый комментарий от ${author}${postId ? '' : ' (ответ в обсуждении)'}:\n\n«${body.slice(0, 1000)}»${link}`,
-            link_preview_options: { is_disabled: true },
-        });
+        const comment = {
+            chatId: message.chat.id,
+            messageId: message.message_id,
+            date: new Date(message.date * 1000).toISOString(),
+            author: message.sender_chat?.title ?? [message.from?.first_name, message.from?.last_name].filter(Boolean).join(' '),
+            username: message.from?.username,
+            text: message.text ?? message.caption ?? '[фото, стикер или файл]',
+            // Пост канала, под которым комментарий; для ответа на другой комментарий — его текст
+            postId: root?.is_automatic_forward ? root.forward_origin?.message_id : undefined,
+            replyTo: root && !root.is_automatic_forward ? (root.text ?? root.caption ?? '').slice(0, 200) : undefined,
+        };
+        count('comment');
+        await STATS.put(`comment:${comment.date.slice(0, 10)}:${message.message_id}`, JSON.stringify(comment));
     }
 
     return async function handleUpdate(update) {
         if (update.message && update.message.chat.type !== 'private') {
-            return notifyComment(update.message);
+            return saveComment(update.message);
         }
 
         if (update.message?.text) {

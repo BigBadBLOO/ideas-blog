@@ -35,7 +35,7 @@ if (!namespace) {
 const { result: keys } = await (await fetch(`${API}/${namespace.id}/keys?limit=1000`, { headers })).json();
 const totals = Object.fromEntries(Object.keys(EVENTS).map((event) => [event, 0]));
 
-for (const { name } of keys.filter((key) => key.name.slice(0, 10) >= since)) {
+for (const { name } of keys.filter((key) => /^\d{4}-\d{2}-\d{2}:/.test(key.name) && key.name.slice(0, 10) >= since)) {
     const event = name.slice(11);
     totals[event] = (totals[event] ?? 0) + Number(await (await fetch(`${API}/${namespace.id}/values/${encodeURIComponent(name)}`, { headers })).text());
 }

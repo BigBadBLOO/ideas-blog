@@ -39,6 +39,7 @@ pnpm pinterest stats 7    # показы, сохранения, переходы
 pnpm telegram check       # подписчики канала и права бота
 pnpm vk check             # подписчики группы ВК
 node --use-system-ca --env-file=.env scripts/bot-stats.mjs 7   # воронка бота: старт → подписка → PDF
+node --use-system-ca --env-file=.env scripts/comments.mjs 7    # комментарии под постами канала (ответ: comments.mjs reply <id> "текст")
 ```
 
 ### По сезону
