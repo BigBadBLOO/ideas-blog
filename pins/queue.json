@@ -1344,8 +1344,10 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnij-kvest-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnij-kvest-dlya-detej-9",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnij-kvest-dlya-detej/9.png",
     "imagePath": "public/pins/novogodnij-kvest-dlya-detej/9.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-03T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-03T14:00:00+03:00",
+    "pinId": "617626536449193988",
+    "publishedAt": "2026-12-05T15:37:15.914Z"
   },
   {
     "id": "konkursy-na-novyj-god-dlya-detej-10",
@@ -1357,8 +1359,10 @@
     "link": "https://kvestovichok.ru/konkursy-i-igry/konkursy-na-novyj-god-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=konkursy-na-novyj-god-dlya-detej-10",
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-novyj-god-dlya-detej/10.png",
     "imagePath": "public/pins/konkursy-na-novyj-god-dlya-detej/10.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-05T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-05T09:00:00+03:00",
+    "pinId": "617626536449193990",
+    "publishedAt": "2026-12-05T15:37:17.403Z"
   },
   {
     "id": "novogodnij-kvest-dlya-detej-10",
