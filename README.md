@@ -12,7 +12,7 @@
 |---|---|---|
 | Выкладка сайта + IndexNow для изменённых статей | после каждого push в `main` | `.github/workflows/deploy.yml` |
 | Публикация пинов в Pinterest | 3 раза в день: 9:15, 14:15, 20:15 МСК | `.github/workflows/publish-pins.yml`, очередь `pins/queue.json` |
-| Посты в Telegram → ВК и Дзен | пост дня — в 19:00 МСК; запуски 4 раза в день (07:05, 13:05, 19:05, 22:05 МСК) публикуют до 3 просроченных постов, если GitHub опоздал; тот же пост уходит в группу ВК (кроме постов с PDF), в Дзен его переносит бот @zen_sync_bot | `.github/workflows/publish-telegram.yml`, очередь `content-src/telegram/posts.json` |
+| Посты в Telegram → ВК и Дзен | пост дня — в 09:00 МСК; запуски 4 раза в день (09:05, 11:05, 14:05, 19:05 МСК) публикуют до 3 просроченных постов, если GitHub опоздал; тот же пост уходит в группу ВК (кроме постов с PDF), в Дзен его переносит бот @zen_sync_bot | `.github/workflows/publish-telegram.yml`, очередь `content-src/telegram/posts.json` |
 
 Каждая публикация отмечается в своей очереди коммитом от бота — перед работой делайте `git pull`.
 
@@ -47,7 +47,7 @@ node --use-system-ca --env-file=.env scripts/bot-stats.mjs 7   # воронка 
   подскажет, какие статьи освежить; у сезонных статей обновить год в тексте и добавить `pinTitles`,
   затем `/promote`.
 - **Пост в Telegram** — добавить в `content-src/telegram/posts.json` запись со `status: "pending"` и датой
-  `scheduledFor`; выйдет сам. Пост с файлом (PDF) публикуется только с ноутбука:
+  `scheduledFor` (обычное время — `T09:00:00+03:00`); выйдет сам. Пост с файлом (PDF) публикуется только с ноутбука:
   `pnpm telegram publish 1` (файлов квестов нет в GitHub).
 
 ### Редко, но обязательно
