@@ -36,3 +36,7 @@ export const CATEGORIES = {
 export type CategorySlug = keyof typeof CATEGORIES;
 
 export const CATEGORY_SLUGS = Object.keys(CATEGORIES) as [CategorySlug, ...CategorySlug[]];
+
+// Запасной путь для тех, у кого не открывается Telegram (в основном встроенный браузер Pinterest):
+// бесплатный мини-квест скачивается напрямую. Скачивания видны в Метрике (автоцель «Скачивание файла»).
+export const FREE_QUEST_PDF = '/files/kvestovichok-tajna-propavshego-podarka.pdf';
