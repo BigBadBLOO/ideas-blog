@@ -1,5 +1,6 @@
 ---
-import { FREE_QUEST_PDF, SITE } from '@/site.config';
+import TelegramQr from '@/components/TelegramQr.astro';
+import { SITE } from '@/site.config';
 
 interface Props {
     title?: string;
@@ -21,9 +22,7 @@ const href = quest ? `${SITE.telegramBotUrl}?start=${quest}` : SITE.telegramBotU
     <p class="telegram-cta__text">{text}</p>
     <a class="telegram-cta__button" href={href} target="_blank" rel="noopener">Забрать в Telegram</a>
     <p class="telegram-cta__hint">Откроется чат с ботом — нажмите «Запустить», и квест придёт через секунду.</p>
-    <p class="telegram-cta__hint">
-        Нет Telegram? <a href={FREE_QUEST_PDF} download>Скачайте бесплатный мини-квест «Тайна пропавшего подарка» (PDF)</a>
-    </p>
+    <TelegramQr href={href} />
 </aside>
 
 <style>

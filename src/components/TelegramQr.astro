@@ -1,0 +1,50 @@
+---
+// QR-код ссылки на бота — только на широких экранах: с компьютера Pinterest открывают без Telegram Desktop,
+// а телефон с Telegram обычно рядом. Генерируется при сборке.
+import QRCode from 'qrcode';
+
+interface Props {
+    href: string;
+}
+
+const { href } = Astro.props;
+const svg = await QRCode.toString(href, { type: 'svg', margin: 1, color: { dark: '#1f2937', light: '#ffffff' } });
+---
+
+<div class="telegram-qr">
+    <div class="telegram-qr__code" set:html={svg} />
+    <p class="telegram-qr__text">Telegram на телефоне? Наведите камеру — откроется бот с квестом.</p>
+</div>
+
+<style>
+    .telegram-qr {
+        display: none;
+    }
+
+    @media (min-width: 900px) and (hover: hover) {
+        .telegram-qr {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 14px;
+        }
+    }
+
+    .telegram-qr__code {
+        width: 96px;
+        height: 96px;
+        flex-shrink: 0;
+    }
+
+    .telegram-qr__code :global(svg) {
+        width: 100%;
+        height: 100%;
+    }
+
+    .telegram-qr__text {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--color-muted);
+        max-width: 260px;
+    }
+</style>

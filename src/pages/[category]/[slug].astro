@@ -5,11 +5,12 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import ArticleCard from '@/components/ArticleCard.astro';
 import ProductCard from '@/components/ProductCard.astro';
 import TelegramCta from '@/components/TelegramCta.astro';
+import TelegramQr from '@/components/TelegramQr.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getBuildableArticles, getListedArticles } from '@/lib/content';
 import { formatAges } from '@/lib/format';
 import { getBreadcrumbJsonLd, PUBLISHER } from '@/lib/seo';
-import { CATEGORIES, FREE_QUEST_PDF, SITE } from '@/site.config';
+import { CATEGORIES, SITE } from '@/site.config';
 
 export async function getStaticPaths() {
     const articles = await getBuildableArticles();
@@ -72,13 +73,7 @@ const jsonLd = [
                 </a>
             )
         }
-        {
-            products[0] && (
-                <p class="quest-banner__fallback muted">
-                    Нет Telegram? <a href={FREE_QUEST_PDF} download>Скачайте бесплатный мини-квест (PDF)</a>
-                </p>
-            )
-        }
+
 
         {
             toc.length >= 4 && (
@@ -97,9 +92,35 @@ const jsonLd = [
 
         <AdSlot slot="top" />
 
-        <div class="prose">
+        <div class="prose" id="article-body">
             <Content />
+            {
+                products[0] && (
+                    <aside class="inline-cta" id="inline-cta">
+                        <p class="inline-cta__text">
+                            <strong>Не хотите переписывать от руки?</strong> Готовый квест «{products[0].data.title}» — свёрстанный
+                            PDF: распечатать, разрезать, спрятать. Бесплатно для подписчиков канала.
+                        </p>
+                        <a class="inline-cta__button" href={`${SITE.telegramBotUrl}?start=${products[0].id}`} target="_blank" rel="noopener">
+                            Забрать PDF в Telegram
+                        </a>
+                        <p class="inline-cta__hint">В чате с ботом нажмите «Запустить».</p>
+                        <TelegramQr href={`${SITE.telegramBotUrl}?start=${products[0].id}`} />
+                    </aside>
+                )
+            }
         </div>
+        {/* Призыв — в момент, когда читатель видит, сколько всего переписывать: перед первым разделом-списком
+            («12 загадок…», «30 заданий…»), иначе перед третьим разделом. Без JS остаётся в конце статьи. */}
+        <script is:inline>
+            (() => {
+                const cta = document.getElementById('inline-cta');
+                const sections = [...document.querySelectorAll('#article-body > h2')];
+                const target =
+                    sections.find((h) => /^\d+\s.*(загад|задан|конкурс|игр|фант|образц|иде|вопрос)/i.test(h.textContent.trim())) ?? sections[2];
+                if (cta && target) target.before(cta);
+            })();
+        </script>
 
         {
             products.length > 0 && (
@@ -165,11 +186,6 @@ const jsonLd = [
         color: inherit;
         text-decoration: none;
         line-height: 1.4;
-    }
-
-    .quest-banner__fallback {
-        margin: -8px 0 0;
-        font-size: 0.85rem;
     }
 
     .quest-banner__action {
