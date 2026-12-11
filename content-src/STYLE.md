@@ -66,5 +66,6 @@ publishedAt: 2026-09-27
 - `/kvesty/novogodnij-kvest-dlya-detej/` — новогодний квест дома
 - `/prazdniki/advent-kalendar-dlya-detej-zadaniya/` — адвент-календарь с заданиями
 - `/konkursy-i-igry/konkursy-na-novyj-god-dlya-detej/` — новогодние конкурсы для детей
+- `/konkursy-i-igry/konkursy-na-den-rozhdeniya-10-let/` — 20 конкурсов на ДР 10 лет
 
 Ставьте 2–4 внутренние ссылки там, где они реально полезны читателю.
