@@ -5,6 +5,11 @@ on:
     - cron: '15 6,11,17 * * *'
   workflow_dispatch:
 
+# Запуски от Cloudflare (bot/worker.js, по расписанию) и запасной cron GitHub не должны идти одновременно — иначе двойная публикация
+concurrency:
+  group: publish-pins
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -13,7 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ vars.PINS_ENABLED == 'true' }}
     steps:
+      # Свежий main, а не коммит на момент запуска: иначе запуск из очереди не увидит, что пост уже опубликован
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24

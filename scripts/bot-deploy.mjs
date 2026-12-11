@@ -1,13 +1,17 @@
 // Usage: node --use-system-ca --env-file=.env scripts/bot-deploy.mjs [--profile]   (--profile — только имя и описание)
 // Деплой бота @kvestovichok_bot (bot/worker.js) в Cloudflare Workers через REST API и подключение вебхука Telegram.
-// Env: CF_ACCOUNT_ID, CF_API_TOKEN (шаблон «Edit Cloudflare Workers»), TELEGRAM_BOT_TOKEN
+// Env: CF_ACCOUNT_ID, CF_API_TOKEN (шаблон «Edit Cloudflare Workers»), TELEGRAM_BOT_TOKEN,
+//      GITHUB_DISPATCH_TOKEN (fine-grained, репозиторий ideas-blog, Actions: Read and write) — для публикаций по расписанию
 
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const WORKER = 'kvestovichok-bot';
 const CHANNEL = '@kvestovichok';
-const { CF_ACCOUNT_ID, CF_API_TOKEN, TELEGRAM_BOT_TOKEN } = process.env;
+const { CF_ACCOUNT_ID, CF_API_TOKEN, TELEGRAM_BOT_TOKEN, GITHUB_DISPATCH_TOKEN } = process.env;
+
+// Cron Cloudflare (UTC) — те же ключи, что в SCHEDULE в bot/worker.js
+const CRONS = ['0 6 * * *', '15 6,11,17 * * *'];
 
 if (!CF_ACCOUNT_ID || !CF_API_TOKEN || !TELEGRAM_BOT_TOKEN) {
     console.error('Set CF_ACCOUNT_ID, CF_API_TOKEN and TELEGRAM_BOT_TOKEN in .env');
@@ -89,6 +93,7 @@ try {
                 { type: 'plain_text', name: 'TELEGRAM_CHANNEL', text: CHANNEL },
                 { type: 'secret_text', name: 'TELEGRAM_BOT_TOKEN', text: TELEGRAM_BOT_TOKEN },
                 { type: 'kv_namespace', name: 'STATS', namespace_id: statsId },
+                ...(GITHUB_DISPATCH_TOKEN ? [{ type: 'secret_text', name: 'GITHUB_DISPATCH_TOKEN', text: GITHUB_DISPATCH_TOKEN }] : []),
             ],
         }),
     );
@@ -96,21 +101,37 @@ try {
     await cloudflare(`/workers/scripts/${WORKER}`, { method: 'PUT', body: form });
     console.log('✓ Воркер загружен');
 
+    if (GITHUB_DISPATCH_TOKEN) {
+        await cloudflare(`/workers/scripts/${WORKER}/schedules`, { method: 'PUT', json: CRONS.map((cron) => ({ cron })) });
+        console.log(`✓ Расписание публикаций: ${CRONS.join(', ')} (UTC)`);
+    }
+
     await cloudflare(`/workers/scripts/${WORKER}/subdomain`, { method: 'POST', json: { enabled: true } });
     const { subdomain } = await cloudflare('/workers/subdomain');
     const url = `https://${WORKER}.${subdomain}.workers.dev`;
 
     const secret = createHash('sha256').update(`webhook:${TELEGRAM_BOT_TOKEN}`).digest('hex').slice(0, 32);
-    const webhook = await (
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url, secret_token: secret, allowed_updates: ['message', 'callback_query', 'chat_member'], drop_pending_updates: true }),
-        })
-    ).json();
+    // Telegram иногда не может разрешить workers.dev и при этом сбрасывает вебхук — бот замолкает.
+    // Повторяем до 5 раз с паузой 30 с (11.12 восстановилось со второй попытки через 2 минуты).
+    for (let attempt = 1; ; attempt++) {
+        const webhook = await (
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, secret_token: secret, allowed_updates: ['message', 'callback_query', 'chat_member'] }),
+            })
+        ).json();
 
-    if (!webhook.ok) {
-        throw new Error(`setWebhook: ${webhook.description}`);
+        if (webhook.ok) {
+            break;
+        }
+
+        if (attempt === 5) {
+            throw new Error(`setWebhook: ${webhook.description}. Бот без вебхука — повторите деплой`);
+        }
+
+        console.log(`… setWebhook: ${webhook.description}; повтор через 30 с`);
+        await new Promise((resolve) => setTimeout(resolve, 30_000));
     }
 
     await setProfile();

@@ -2,10 +2,16 @@ name: Publish Telegram posts
 
 on:
   schedule:
-    # Пост дня — 09:00 МСК. GitHub запускает cron с опозданием до суток и иногда пропускает,
+    # Основной запуск — из воркера бота по cron Cloudflare в 09:00 МСК (workflow_dispatch).
+    # Ниже — запасной cron GitHub: он опаздывает до суток и иногда пропускает,
     # поэтому запусков несколько: публикуется только то, чьё время наступило, до 3 постов — догоняем отставание
     - cron: '5 6,8,11,16 * * *'
   workflow_dispatch:
+
+# Запуски от Cloudflare (bot/worker.js, по расписанию) и запасной cron GitHub не должны идти одновременно — иначе двойная публикация
+concurrency:
+  group: publish-telegram
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -14,7 +20,10 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      # Свежий main, а не коммит на момент запуска: иначе запуск из очереди не увидит, что пост уже опубликован
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24

@@ -204,4 +204,38 @@ export default {
 
         return new Response('');
     },
+
+    // Cron Cloudflare срабатывает вовремя, а cron GitHub — с опозданием до суток.
+    // Поэтому по расписанию воркер сам запускает workflow публикации (workflow_dispatch).
+    async scheduled(event, env, ctx) {
+        const workflow = SCHEDULE[event.cron];
+
+        if (!workflow || !env.GITHUB_DISPATCH_TOKEN) {
+            return;
+        }
+
+        ctx.waitUntil(
+            fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${workflow}/dispatches`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`,
+                    Accept: 'application/vnd.github+json',
+                    'User-Agent': 'kvestovichok-bot',
+                },
+                body: JSON.stringify({ ref: 'main' }),
+            }).then(async (response) => {
+                if (!response.ok) {
+                    console.error(`dispatch ${workflow}: ${response.status} ${await response.text()}`);
+                }
+            }),
+        );
+    },
+};
+
+const GITHUB_REPO = 'BigBadBLOO/ideas-blog';
+
+// cron (UTC) → workflow; те же cron прописаны в CRONS в scripts/bot-deploy.mjs
+const SCHEDULE = {
+    '0 6 * * *': 'publish-telegram.yml', // 09:00 МСК — пост дня в Telegram и ВК
+    '15 6,11,17 * * *': 'publish-pins.yml', // 09:15, 14:15, 20:15 МСК — пины
 };
