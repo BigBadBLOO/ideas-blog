@@ -1434,7 +1434,9 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnij-kvest-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnij-kvest-dlya-detej-13",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnij-kvest-dlya-detej/13.png",
     "imagePath": "public/pins/novogodnij-kvest-dlya-detej/13.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-11T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-11T09:00:00+03:00",
+    "pinId": "617626536449299069",
+    "publishedAt": "2026-12-11T18:49:31.420Z"
   }
 ]
