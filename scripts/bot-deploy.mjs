@@ -105,7 +105,7 @@ try {
         await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true }),
+            body: JSON.stringify({ url, secret_token: secret, allowed_updates: ['message', 'callback_query', 'chat_member'], drop_pending_updates: true }),
         })
     ).json();
 

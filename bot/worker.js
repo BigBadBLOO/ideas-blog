@@ -141,6 +141,19 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, STATS }, waitUntil = 
     }
 
     return async function handleUpdate(update) {
+        // Подписки и отписки канала (бот — админ канала, allowed_updates включает chat_member)
+        if (update.chat_member) {
+            const { old_chat_member: before, new_chat_member: after } = update.chat_member;
+            const wasIn = SUBSCRIBED.has(before.status) || (before.status === 'restricted' && before.is_member);
+            const isIn = SUBSCRIBED.has(after.status) || (after.status === 'restricted' && after.is_member);
+
+            if (wasIn !== isIn) {
+                count(isIn ? 'channel_join' : 'channel_leave');
+            }
+
+            return;
+        }
+
         if (update.message && update.message.chat.type !== 'private') {
             return saveComment(update.message);
         }
