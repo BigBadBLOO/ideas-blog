@@ -67,5 +67,6 @@ publishedAt: 2026-09-27
 - `/prazdniki/advent-kalendar-dlya-detej-zadaniya/` — адвент-календарь с заданиями
 - `/konkursy-i-igry/konkursy-na-novyj-god-dlya-detej/` — новогодние конкурсы для детей
 - `/konkursy-i-igry/konkursy-na-den-rozhdeniya-10-let/` — 20 конкурсов на ДР 10 лет
+- `/kvesty/kvest-dlya-detej-7-8-let/` — космический квест для 7–8 лет, 12 заданий
 
 Ставьте 2–4 внутренние ссылки там, где они реально полезны читателю.
