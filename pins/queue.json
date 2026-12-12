@@ -1464,8 +1464,10 @@
     "link": "https://kvestovichok.ru/kvesty/kvest-dlya-detej-7-8-let/?utm_source=pinterest&utm_medium=pin&utm_content=kvest-dlya-detej-7-8-let-1",
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-7-8-let/1.png",
     "imagePath": "public/pins/kvest-dlya-detej-7-8-let/1.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-12T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-12T14:00:00+03:00",
+    "pinId": "617626536449309696",
+    "publishedAt": "2026-12-12T11:15:49.236Z"
   },
   {
     "id": "kvest-dlya-detej-10-12-let-7",
