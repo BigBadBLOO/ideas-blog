@@ -1449,8 +1449,10 @@
     "link": "https://kvestovichok.ru/konkursy-i-igry/konkursy-na-den-rozhdeniya-10-let/?utm_source=pinterest&utm_medium=pin&utm_content=konkursy-na-den-rozhdeniya-10-let-1",
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-den-rozhdeniya-10-let/1.png",
     "imagePath": "public/pins/konkursy-na-den-rozhdeniya-10-let/1.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-12T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-12T09:00:00+03:00",
+    "pinId": "617626536449306978",
+    "publishedAt": "2026-12-12T06:15:48.623Z"
   },
   {
     "id": "kvest-dlya-detej-7-8-let-1",
