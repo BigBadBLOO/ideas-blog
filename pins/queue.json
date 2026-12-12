@@ -1479,8 +1479,10 @@
     "link": "https://kvestovichok.ru/kvesty/kvest-dlya-detej-10-12-let/?utm_source=pinterest&utm_medium=pin&utm_content=kvest-dlya-detej-10-12-let-7",
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-10-12-let/7.png",
     "imagePath": "public/pins/kvest-dlya-detej-10-12-let/7.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-12T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-12T20:00:00+03:00",
+    "pinId": "617626536449314407",
+    "publishedAt": "2026-12-12T17:15:46.109Z"
   },
   {
     "id": "scenarij-dnya-rozhdeniya-rebenka-doma-7",
