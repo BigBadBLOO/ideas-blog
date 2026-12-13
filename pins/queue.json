@@ -1524,8 +1524,10 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnie-zagadki-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnie-zagadki-dlya-detej-8",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnie-zagadki-dlya-detej/8.png",
     "imagePath": "public/pins/novogodnie-zagadki-dlya-detej/8.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-13T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-13T20:00:00+03:00",
+    "pinId": "617626536449331401",
+    "publishedAt": "2026-12-13T17:15:49.647Z"
   },
   {
     "id": "konkursy-na-den-rozhdeniya-10-let-2",
