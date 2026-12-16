@@ -1659,8 +1659,10 @@
     "link": "https://kvestovichok.ru/kvesty/kvest-dlya-detej-na-den-rozhdeniya-doma/?utm_source=pinterest&utm_medium=pin&utm_content=kvest-dlya-detej-na-den-rozhdeniya-doma-9",
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-na-den-rozhdeniya-doma/9.png",
     "imagePath": "public/pins/kvest-dlya-detej-na-den-rozhdeniya-doma/9.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-16T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-16T20:00:00+03:00",
+    "pinId": "617626536449385266",
+    "publishedAt": "2026-12-16T17:13:27.855Z"
   },
   {
     "id": "novogodnie-zagadki-dlya-detej-9",
