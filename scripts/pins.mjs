@@ -181,6 +181,22 @@ function getEarliestDate(season, today) {
     return candidate;
 }
 
+// Последний день показа сезонного пина — пик ближайшего окна (после пика пин бесполезен до следующего года)
+function getLatestDate(season, earliest) {
+    if (!season?.peak) {
+        return null;
+    }
+
+    const [month, day] = season.peak.split('-').map(Number);
+    const latest = new Date(earliest.getFullYear(), month - 1, day);
+
+    if (latest < earliest) {
+        latest.setFullYear(latest.getFullYear() + 1);
+    }
+
+    return latest;
+}
+
 const localDate = (date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
@@ -197,7 +213,7 @@ function schedule(pins, startDate) {
                 const last = lastByArticle.get(pin.article);
                 const isGapOk = !last || (day - last) / 86_400_000 >= SAME_ARTICLE_GAP_DAYS;
 
-                return pin.earliest <= day && isGapOk;
+                return pin.earliest <= day && (!pin.latest || day <= pin.latest) && isGapOk;
             });
 
             if (index === -1) {
@@ -266,6 +282,7 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
             article: slug,
             round: i,
             earliest: getEarliestDate(data.season, today),
+            latest: getLatestDate(data.season, getEarliestDate(data.season, today)),
             title: pinTitle.slice(0, 100),
             description,
             altText: pinTitle,
@@ -280,13 +297,16 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
     console.log(`✓ ${slug}: ${data.pinTitles.length} пинов`);
 }
 
-newPins.sort((a, b) => a.round - b.round || a.article.localeCompare(b.article));
+// Сезонные — первыми, по близости пика: им нужно успеть до пика; вечнозелёные заполняют остальные слоты.
+// Внутри группы — по номеру заголовка, чтобы статьи чередовались.
+const deadline = (pin) => pin.latest?.getTime() ?? Infinity;
+newPins.sort((a, b) => deadline(a) - deadline(b) || a.round - b.round || a.article.localeCompare(b.article));
 const start = new Date(today);
 start.setDate(start.getDate() + 1);
 schedule(newPins, start);
 
 const kept = queue.filter((pin) => pin.status !== 'pending');
-const next = [...kept, ...newPins.map(({ round, earliest, ...pin }) => pin)].sort((a, b) =>
+const next = [...kept, ...newPins.map(({ round, earliest, latest, ...pin }) => pin)].sort((a, b) =>
     String(a.scheduledFor ?? '').localeCompare(String(b.scheduledFor ?? '')),
 );
 
