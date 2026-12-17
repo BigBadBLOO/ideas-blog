@@ -1674,8 +1674,10 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnie-zagadki-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnie-zagadki-dlya-detej-9",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnie-zagadki-dlya-detej/9.png",
     "imagePath": "public/pins/novogodnie-zagadki-dlya-detej/9.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-17T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-17T09:00:00+03:00",
+    "pinId": "617626536449394157",
+    "publishedAt": "2026-12-17T06:15:46.596Z"
   },
   {
     "id": "zadaniya-dlya-kvesta-9",
