@@ -1,5 +1,11 @@
 ---
+import '@fontsource/rubik/400.css';
+import '@fontsource/rubik/500.css';
+import '@fontsource/rubik/700.css';
+import '@fontsource/rubik/800.css';
+import '@fontsource/caveat/700.css';
 import '@/styles/global.css';
+import Mascot from '@/components/Mascot.astro';
 import { CATEGORIES, SITE } from '@/site.config';
 
 interface Props {
@@ -97,7 +103,7 @@ const metrikaId = SITE.yandexMetrikaId;
         }
         <header class="header">
             <div class="container header__inner">
-                <a class="header__logo" href="/">{SITE.name}</a>
+                <a class="header__logo" href="/"><Mascot size={34} />{SITE.name}</a>
                 <nav class="header__nav">
                     {Object.entries(CATEGORIES).map(([slug, category]) => <a href={`/${slug}/`}>{category.title}</a>)}
                     <a href="/magazin/">Квесты для печати</a>
@@ -150,8 +156,8 @@ const metrikaId = SITE.yandexMetrikaId;
 
 <style>
     .header {
-        padding: 16px 0;
-        border-bottom: 1px solid var(--color-border);
+        padding: 12px 0;
+        border-bottom: 2px dashed #f3c9a8;
         background: var(--color-surface);
     }
 
@@ -164,9 +170,13 @@ const metrikaId = SITE.yandexMetrikaId;
     }
 
     .header__logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         font-family: var(--font-display);
-        font-size: 1.4rem;
-        font-weight: 700;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
         color: var(--color-accent);
         text-decoration: none;
     }
@@ -179,8 +189,13 @@ const metrikaId = SITE.yandexMetrikaId;
 
     .header__nav a {
         color: var(--color-text);
+        font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
+    }
+
+    .header__nav a:hover {
+        color: var(--color-accent-dark);
     }
 
     /* На телефоне меню — одна строка с прокруткой, чтобы шапка не съедала первый экран */

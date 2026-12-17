@@ -1,0 +1,20 @@
+---
+// Талисман «Квестовичок» — ключик с глазами. Декоративный, для скринридеров скрыт.
+interface Props {
+    size?: number;
+    class?: string;
+}
+
+const { size = 40, class: className } = Astro.props;
+---
+
+<svg class:list={['mascot', className]} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="24" cy="24" r="18" fill="#ff6b2c"></circle>
+    <circle cx="24" cy="24" r="7" fill="#fff8ee"></circle>
+    <circle cx="17" cy="19" r="2.6" fill="#2b2118"></circle>
+    <circle cx="31" cy="19" r="2.6" fill="#2b2118"></circle>
+    <path d="M18 30 q6 5 12 0" stroke="#2b2118" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+    <rect x="37" y="36" width="9" height="24" rx="3" transform="rotate(-45 41 48)" fill="#ff6b2c"></rect>
+    <rect x="46" y="50" width="8" height="5" rx="1.5" transform="rotate(-45 50 52)" fill="#ff6b2c"></rect>
+    <rect x="52" y="44" width="8" height="5" rx="1.5" transform="rotate(-45 56 46)" fill="#ff6b2c"></rect>
+</svg>

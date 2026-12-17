@@ -1,6 +1,7 @@
 ---
 import ArticleCard from '@/components/ArticleCard.astro';
 import ProductCard from '@/components/ProductCard.astro';
+import Mascot from '@/components/Mascot.astro';
 import TelegramCta from '@/components/TelegramCta.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getListedArticles, getListedProducts, isInSeason } from '@/lib/content';
@@ -21,7 +22,8 @@ const products = (await getListedProducts()).sort(
 <BaseLayout title={SITE.name} description={SITE.tagline}>
     <div class="stack home">
         <section class="hero">
-            <h1>Детский праздник дома — без подготовки</h1>
+            <Mascot size={150} class="hero__mascot" />
+            <h1>Детский праздник дома — <mark>без подготовки</mark></h1>
             <p class="muted">
                 Готовые квесты с поиском подарка, конкурсы и игры по возрастам. Скачайте, распечатайте — и праздник
                 готов.
@@ -81,7 +83,30 @@ const products = (await getListedProducts()).sort(
     }
 
     .hero {
+        position: relative;
+        padding: 8px 0;
+    }
+
+    .hero > :not(:global(.hero__mascot)) {
         max-width: var(--content-width);
+    }
+
+    .hero :global(.hero__mascot) {
+        position: absolute;
+        right: 40px;
+        top: 0;
+        transform: rotate(14deg);
+    }
+
+    .hero h1 mark {
+        background: linear-gradient(transparent 58%, #ffd3b5 58%);
+        color: inherit;
+    }
+
+    @media (max-width: 900px) {
+        .hero :global(.hero__mascot) {
+            display: none;
+        }
     }
 
     .hero h1 {
@@ -112,8 +137,13 @@ const products = (await getListedProducts()).sort(
         padding: 20px;
         border-radius: var(--radius);
         background: var(--color-surface);
-        border: 1px solid var(--color-border);
+        border: 1.5px solid var(--color-border);
         color: inherit;
         text-decoration: none;
+    }
+
+    .categories__item strong {
+        font-size: 1.1rem;
+        font-weight: 800;
     }
 </style>

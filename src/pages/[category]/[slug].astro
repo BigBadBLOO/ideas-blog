@@ -5,8 +5,10 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import ArticleCard from '@/components/ArticleCard.astro';
 import ProductCard from '@/components/ProductCard.astro';
 import TelegramCta from '@/components/TelegramCta.astro';
+import Mascot from '@/components/Mascot.astro';
 import TelegramQr from '@/components/TelegramQr.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { decorateArticleHtml, splitTitleHighlight } from '@/lib/article-html';
 import { getBuildableArticles, getListedArticles } from '@/lib/content';
 import { formatAges } from '@/lib/format';
 import { getBreadcrumbJsonLd, PUBLISHER } from '@/lib/seo';
@@ -24,6 +26,9 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { title, description, category, publishedAt, updatedAt } = article.data;
 const { Content, headings } = await render(article);
+// Шаги с номерами, записки, ответы, чек-лист — при сборке (src/lib/article-html.ts); без HTML — обычный рендер
+const decoratedHtml = article.rendered?.html ? decorateArticleHtml(article.rendered.html, { isCutLine: category === 'kvesty' }) : null;
+const [titleBefore, titleMark, titleAfter] = splitTitleHighlight(title);
 const toc = headings.filter((heading) => heading.depth === 2);
 const products = (await getEntries(article.data.products)).filter((product) => !product.data.isDraft);
 const related = (await getListedArticles())
@@ -56,18 +61,21 @@ const jsonLd = [
     <article class="stack content">
         <header class="stack article-header">
             <Breadcrumbs items={[{ name: CATEGORIES[category].title, href: categoryPath }]} />
-            <h1>{title}</h1>
-            <p class="muted">
-                {dateFormatter.format(updatedAt ?? publishedAt)}
-            </p>
+            <h1>{titleBefore}{titleMark && <mark>{titleMark}</mark>}{titleAfter}</h1>
+            <div class="chips">
+                {article.data.ages.length > 0 && <span class="chip">{formatAges(article.data.ages)}</span>}
+                {products.length > 0 && <span class="chip">Можно распечатать</span>}
+                <span class="chip chip--muted">{dateFormatter.format(updatedAt ?? publishedAt)}</span>
+            </div>
         </header>
 
         {
             products[0] && (
                 <a class="quest-banner" href={`${SITE.telegramBotUrl}?start=${products[0].id}`} target="_blank" rel="noopener">
-                    <span>
-                        <strong>Готовый квест «{products[0].data.title}» для печати</strong>
-                        <span class="muted"> — бесплатно в Telegram, {formatAges(products[0].data.ages)}. В чате с ботом нажмите «Запустить».</span>
+                    <Mascot size={40} />
+                    <span class="quest-banner__text">
+                        <small>Готовый PDF · бесплатно в Telegram</small>
+                        <strong>Квест «{products[0].data.title}» для печати</strong>
                     </span>
                     <span class="quest-banner__action">Забрать →</span>
                 </a>
@@ -93,18 +101,31 @@ const jsonLd = [
         <AdSlot slot="top" />
 
         <div class="prose" id="article-body">
-            <Content />
+            {decoratedHtml ? <Fragment set:html={decoratedHtml} /> : <Content />}
             {
                 products[0] && (
                     <aside class="inline-cta" id="inline-cta">
+                        <Mascot size={46} class="inline-cta__mascot" />
+                        <p class="inline-cta__title">Не хотите переписывать от руки?</p>
                         <p class="inline-cta__text">
-                            <strong>Не хотите переписывать от руки?</strong> Готовый квест «{products[0].data.title}» — свёрстанный
-                            PDF: распечатать, разрезать, спрятать. Бесплатно для подписчиков канала.
+                            Готовый квест «{products[0].data.title}» — свёрстанный PDF: распечатать, разрезать, спрятать.
+                            Бесплатно для подписчиков канала.
                         </p>
-                        <a class="inline-cta__button" href={`${SITE.telegramBotUrl}?start=${products[0].id}`} target="_blank" rel="noopener">
-                            Забрать PDF в Telegram
-                        </a>
-                        <p class="inline-cta__hint">В чате с ботом нажмите «Запустить».</p>
+                        <div class="inline-cta__row">
+                            <div>
+                                <a class="inline-cta__button" href={`${SITE.telegramBotUrl}?start=${products[0].id}`} target="_blank" rel="noopener">
+                                    Забрать PDF в Telegram
+                                </a>
+                                <p class="inline-cta__hint">Откроется бот — нажмите «Запустить».</p>
+                            </div>
+                            <div class="inline-cta__phone" aria-hidden="true">
+                                <div class="inline-cta__screen">
+                                    <span class="inline-cta__bubble">Вот ваш квест!</span>
+                                    <span class="inline-cta__bubble"><img src={`/products/${products[0].id}/page-1.png`} alt="" loading="lazy" width="200" height="283" /></span>
+                                    <span class="inline-cta__file"><i></i>{products[0].data.title}.pdf</span>
+                                </div>
+                            </div>
+                        </div>
                         <TelegramQr href={`${SITE.telegramBotUrl}?start=${products[0].id}`} />
                     </aside>
                 )
@@ -120,6 +141,31 @@ const jsonLd = [
                     sections.find((h) => /^\d+\s.*(загад|задан|конкурс|игр|фант|образц|иде|вопрос)/i.test(h.textContent.trim())) ?? sections[2];
                 if (cta && target) target.before(cta);
             })();
+            // Чек-лист подготовки: отметки сохраняются на этом устройстве
+            document.querySelectorAll('#article-body .checklist').forEach((list, listIndex) => {
+                list.querySelectorAll(':scope > li').forEach((item, index) => {
+                    const key = `check:${location.pathname}:${listIndex}:${index}`;
+                    const set = (on) => {
+                        item.classList.toggle('is-done', on);
+                        item.setAttribute('aria-checked', String(on));
+                    };
+                    item.setAttribute('role', 'checkbox');
+                    item.tabIndex = 0;
+                    set(localStorage.getItem(key) === '1');
+                    const toggle = () => {
+                        const on = !item.classList.contains('is-done');
+                        set(on);
+                        on ? localStorage.setItem(key, '1') : localStorage.removeItem(key);
+                    };
+                    item.addEventListener('click', toggle);
+                    item.addEventListener('keydown', (event) => {
+                        if (event.key === ' ' || event.key === 'Enter') {
+                            event.preventDefault();
+                            toggle();
+                        }
+                    });
+                });
+            });
         </script>
 
         {
@@ -156,58 +202,100 @@ const jsonLd = [
 
 <style>
     .article-header {
-        gap: 8px;
+        gap: 10px;
     }
 
     .article-header h1 {
         margin: 0;
-        font-size: 2.2rem;
+        font-size: 2.3rem;
+        line-height: 1.12;
     }
 
-    .article-header p {
-        margin: 0;
+    .article-header h1 mark {
+        background: linear-gradient(transparent 58%, #ffd3b5 58%);
+        color: inherit;
     }
 
     @media (max-width: 640px) {
         .article-header h1 {
-            font-size: 1.8rem;
+            font-size: 1.75rem;
         }
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .chip {
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--color-surface);
+        border: 1.5px solid #f3c9a8;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .chip--muted {
+        border-color: var(--color-border);
+        color: var(--color-muted);
     }
 
     .quest-banner {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 12px;
-        padding: 14px 18px;
-        border-radius: var(--radius);
-        background: #e8f6fd;
-        border: 1px solid #bfe6f8;
-        color: inherit;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: #2b2118;
+        color: #fff;
         text-decoration: none;
-        line-height: 1.4;
+        line-height: 1.3;
+    }
+
+    .quest-banner__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .quest-banner__text small {
+        color: #ffb48a;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .quest-banner__text strong {
+        font-size: 0.95rem;
     }
 
     .quest-banner__action {
         flex-shrink: 0;
-        padding: 8px 16px;
+        margin-left: auto;
+        padding: 8px 14px;
         border-radius: 999px;
-        background: var(--color-telegram);
+        background: var(--color-accent);
         color: #fff;
-        font-weight: 600;
+        font-weight: 700;
+        font-size: 0.85rem;
         white-space: nowrap;
+    }
+
+    .quest-banner :global(.mascot) {
+        flex-shrink: 0;
     }
 
     .toc {
         padding: 12px 18px;
         border-radius: var(--radius);
         background: var(--color-surface);
-        border: 1px solid var(--color-border);
+        border: 1.5px solid var(--color-border);
     }
 
     .toc summary {
         cursor: pointer;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     .toc ol {
@@ -215,5 +303,4 @@ const jsonLd = [
         padding-left: 20px;
         line-height: 1.7;
     }
-
 </style>
