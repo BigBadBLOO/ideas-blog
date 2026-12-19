@@ -1764,8 +1764,10 @@
     "link": "https://kvestovichok.ru/konkursy-i-igry/konkursy-na-den-rozhdeniya-10-let/?utm_source=pinterest&utm_medium=pin&utm_content=konkursy-na-den-rozhdeniya-10-let-4",
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-den-rozhdeniya-10-let/4.png",
     "imagePath": "public/pins/konkursy-na-den-rozhdeniya-10-let/4.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-19T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-19T20:00:00+03:00",
+    "pinId": "617626536449435030",
+    "publishedAt": "2026-12-19T17:15:48.660Z"
   },
   {
     "id": "konkursy-na-novyj-god-dlya-detej-13",
