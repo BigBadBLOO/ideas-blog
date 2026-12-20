@@ -1794,8 +1794,10 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnij-kvest-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnij-kvest-dlya-detej-15",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnij-kvest-dlya-detej/15.png",
     "imagePath": "public/pins/novogodnij-kvest-dlya-detej/15.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-20T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-20T14:00:00+03:00",
+    "pinId": "617626536449447283",
+    "publishedAt": "2026-12-20T11:15:55.966Z"
   },
   {
     "id": "kvest-dlya-detej-7-8-let-4",
