@@ -1809,8 +1809,10 @@
     "link": "https://kvestovichok.ru/kvesty/kvest-dlya-detej-7-8-let/?utm_source=pinterest&utm_medium=pin&utm_content=kvest-dlya-detej-7-8-let-4",
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-7-8-let/4.png",
     "imagePath": "public/pins/kvest-dlya-detej-7-8-let/4.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-20T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-20T20:00:00+03:00",
+    "pinId": "617626536449451531",
+    "publishedAt": "2026-12-20T17:15:55.777Z"
   },
   {
     "id": "novogodnie-fanty-10",
