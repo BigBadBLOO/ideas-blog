@@ -1824,8 +1824,10 @@
     "link": "https://kvestovichok.ru/konkursy-i-igry/novogodnie-fanty/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnie-fanty-10",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnie-fanty/10.png",
     "imagePath": "public/pins/novogodnie-fanty/10.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-21T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-21T09:00:00+03:00",
+    "pinId": "617626536449462385",
+    "publishedAt": "2026-12-21T06:15:52.978Z"
   },
   {
     "id": "novogodnie-zagadki-dlya-detej-11",
