@@ -74,8 +74,9 @@ const jsonLd = [
                 <a class="quest-banner" href={`${SITE.telegramBotUrl}?start=${products[0].id}`} target="_blank" rel="noopener">
                     <Mascot size={46} />
                     <span class="quest-banner__text">
-                        <small>Готовый PDF · бесплатно в Telegram</small>
-                        <strong>Квест «{products[0].data.title}» для печати</strong>
+                        <small>Бесплатно в Telegram · {formatAges(products[0].data.ages)}</small>
+                        <strong>Готовый квест «{products[0].data.title}» для печати</strong>
+                        <span class="quest-banner__hint">В чате с ботом нажмите «Запустить»</span>
                     </span>
                     <span class="quest-banner__action">Забрать →</span>
                 </a>
@@ -268,6 +269,11 @@ const jsonLd = [
 
     .quest-banner__text strong {
         font-size: 0.95rem;
+    }
+
+    .quest-banner__hint {
+        color: #d9cbbd;
+        font-size: 0.75rem;
     }
 
     .quest-banner__action {
