@@ -1869,8 +1869,10 @@
     "link": "https://kvestovichok.ru/kvesty/novogodnie-zagadki-dlya-detej/?utm_source=pinterest&utm_medium=pin&utm_content=novogodnie-zagadki-dlya-detej-11",
     "imageUrl": "https://kvestovichok.ru/pins/novogodnie-zagadki-dlya-detej/11.png",
     "imagePath": "public/pins/novogodnie-zagadki-dlya-detej/11.png",
-    "status": "pending",
-    "scheduledFor": "2026-12-22T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-22T20:00:00+03:00",
+    "pinId": "617626536449489064",
+    "publishedAt": "2026-12-22T17:15:50.757Z"
   },
   {
     "id": "shifry-dlya-detej-1",
