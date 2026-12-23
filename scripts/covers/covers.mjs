@@ -3,6 +3,8 @@
 //       { html, kind } — записка с текстом ИЗ СТАТЬИ; kind: slip (карточка), strip (полоска), letter (письмо от руки)
 // Текст на обложке должен быть в статье: читатель ищет то, что увидел.
 
+import { resolve } from 'node:path';
+
 const code = (text) => `<p class="code">${text}</p>`;
 const num = (n, title) => `<header><b>${n}</b>${title}</header>`;
 const fir = { type: 'twig', x: -25, y: 12, r: -12 };
@@ -15,6 +17,8 @@ const pages = (slug, ...parts) => parts.map((part) => ({ page: `${slug}:${part}`
 const slip = (html) => ({ kind: 'slip', html });
 const strip = (html) => ({ kind: 'strip', html: `<p>${html}</p>` });
 const letter = (...paragraphs) => ({ kind: 'letter', html: paragraphs.map((text) => `<p>${text}</p>`).join('') });
+// карточка-картинка из статьи (scripts/article-cards.mjs)
+const picture = (n) => slip(`<img src="file://${resolve(`public/cards/kvest-dlya-detej-4-6-let/${n}.svg`)}" style="width:1190px;margin:0 -75px">`);
 const SYMBOLS =
     '<svg viewBox="0 0 300 120" width="100%"><g fill="none" stroke="#1f3a8a" stroke-width="5" stroke-linejoin="round"><circle cx="35" cy="60" r="21"/><path d="M95 38l24 43H71z"/><path d="M137 40h40v40h-40z"/><path d="M214 36l7 16 17 2-13 12 4 17-15-9-15 9 4-17-13-12 17-2z"/><path d="M270 82c-34-22-20-46 0-28 20-18 34 6 0 28z"/></g></svg>';
 
@@ -159,6 +163,15 @@ export const COVERS = {
             { type: 'pencil', x: -21, y: -9, r: 18, color: '#d9a322' },
             { type: 'die', x: 17, y: -9, r: 20, n: 3 },
             { type: 'die', x: 20.5, y: -7, r: 50 },
+        ],
+    },
+    'kvest-dlya-detej-4-6-let': {
+        surface: 'green',
+        layout: 'fan',
+        cards: [picture(7), picture(2), picture(4)],
+        props: [
+            { type: 'gift', x: 17.5, y: -8.5, r: 22, color: '#d7a53c', ribbon: '#b3261e' },
+            { type: 'pencil', x: -21, y: -9, r: 18, color: '#2f6fd0' },
         ],
     },
     'kvest-dlya-detej-na-den-rozhdeniya-doma': {

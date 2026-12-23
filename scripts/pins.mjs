@@ -1,9 +1,10 @@
 // Usage: node scripts/pins.mjs [--no-images]
+// Пины с нечётным i (2-й, 4-й…) — с фото листов из public/covers, остальные — текстовые: сравниваем CTR по полю template.
 // Для статей со статусом published/evergreen и pinTitles:
 //  - рендерит пины 1000×1500 в public/pins/<slug>/<n>.png (три чередующихся шаблона);
 //  - дополняет очередь публикации pins/queue.json с расписанием (опубликованные записи не трогает).
 
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { screenshot } from './lib/chrome.mjs';
@@ -101,6 +102,22 @@ function templateCollage({ title, color, previews }) {
     </div>`;
 }
 
+function templatePhoto({ title, cover }) {
+    return `<style>${baseStyles('#c8401b')}
+        body { background: #fff; color: #1e2227; display: flex; flex-direction: column; }
+        .photo { width: 1000px; height: 740px; object-fit: cover; display: block; }
+        .text { flex: 1; padding: 56px 70px 60px; display: flex; flex-direction: column; }
+        .title { font-size: ${title.length > 34 ? 100 : 112}px; font-variant-numeric: lining-nums; text-wrap: balance; }
+        footer { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; }
+        .domain { color: #616871; }
+    </style>
+    <img class="photo" src="file://${cover}">
+    <div class="text">
+        <h1 class="title">${escapeHtml(title)}</h1>
+        <footer><span class="brand" style="color:#c8401b">${escapeHtml(SITE_NAME)}</span><span class="domain">${escapeHtml(DOMAIN)}</span></footer>
+    </div>`;
+}
+
 function templateList({ title, color, items }) {
     const shown = items.slice(0, 5);
     const more = items.length - shown.length;
@@ -143,7 +160,20 @@ async function getPreviews(products) {
     return [];
 }
 
+async function getCover(slug) {
+    const path = resolve(`public/covers/${slug}-1120.webp`);
+
+    return access(path).then(
+        () => path,
+        () => null,
+    );
+}
+
 function pickTemplate(index, title, context) {
+    if (context.cover && index % 2 === 1) {
+        return templatePhoto;
+    }
+
     const order = [templateNumber, context.previews.length ? templateCollage : templateList, templateList];
     const template = order[index % order.length];
     const hasItems = context.items.length >= 3;
@@ -253,11 +283,10 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
     }
 
     const color = data.season ? SEASON_COLOR : (CATEGORY_COLORS[data.category] ?? '#ff6b2c');
-    const context = { color, items: getItems(body), previews: await getPreviews(data.products ?? []) };
+    const context = { color, items: getItems(body), previews: await getPreviews(data.products ?? []), cover: await getCover(slug) };
     const pinDir = join(PINS_DIR, slug);
 
     if (isRenderingImages) {
-        await rm(pinDir, { recursive: true, force: true });
         await mkdir(pinDir, { recursive: true });
     }
 
@@ -265,15 +294,17 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
         const id = `${slug}-${i + 1}`;
         const imagePath = `/pins/${slug}/${i + 1}.png`;
 
-        if (isRenderingImages) {
-            const htmlPath = join(workDir, `${id}.html`);
-            const template = pickTemplate(i, pinTitle, context);
-            await writeFile(htmlPath, `<!doctype html><html lang="ru"><head><meta charset="utf-8"></head><body>${template({ ...context, title: pinTitle })}</body></html>`);
-            await screenshot(htmlPath, resolve(`public${imagePath}`), PIN.width, PIN.height);
-        }
-
+        // Опубликованный пин не трогаем: его картинка стоит в Pinterest, в постах и в og:image
         if (existing.has(id) && existing.get(id).status !== 'pending') {
             continue;
+        }
+
+        const template = pickTemplate(i, pinTitle, context);
+
+        if (isRenderingImages) {
+            const htmlPath = join(workDir, `${id}.html`);
+            await writeFile(htmlPath, `<!doctype html><html lang="ru"><head><meta charset="utf-8"></head><body>${template({ ...context, title: pinTitle })}</body></html>`);
+            await screenshot(htmlPath, resolve(`public${imagePath}`), PIN.width, PIN.height);
         }
 
         const description = `${data.description} Готовые квесты и задания для печати — на ${DOMAIN}.`.slice(0, 500);
@@ -290,6 +321,7 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
             link: `${SITE_URL}/${data.category}/${slug}/?utm_source=pinterest&utm_medium=pin&utm_content=${id}`,
             imageUrl: `${SITE_URL}${imagePath}`,
             imagePath: `public${imagePath}`,
+            template: template.name.replace('template', '').toLowerCase(),
             status: 'pending',
         });
     }

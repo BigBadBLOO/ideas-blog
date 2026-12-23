@@ -2,7 +2,7 @@
 // content-src/quests/<slug>.json → products-pdf/<slug>.pdf, превью в public/products/<slug>/,
 // карточка товара src/content/products/<slug>.md
 
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { printToPdf, screenshot } from './lib/chrome.mjs';
@@ -137,12 +137,13 @@ function renderCover(quest) {
     ].filter(Boolean);
 
     return `<div class="page cover">
-        <div class="cover__blob cover__blob--1"></div><div class="cover__blob cover__blob--2"></div>
-        <span class="cover__theme">${escapeHtml(quest.theme)}</span>
-        <h1 class="cover__title">${escapeHtml(quest.title)}</h1>
-        <p class="cover__subtitle">${escapeHtml(quest.subtitle ?? '')}</p>
-        <ul class="cover__facts">${facts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>
-        <footer class="cover__brand">${BRAND}</footer>
+        ${quest.coverPhoto ? `<img class="cover__photo" src="file://${quest.coverPhoto}">` : ''}
+        <div class="cover__body">
+            <h1 class="cover__title">${escapeHtml(quest.title)}</h1>
+            <p class="cover__subtitle">${escapeHtml(quest.subtitle ?? '')}</p>
+            <p class="cover__facts">${facts.map(escapeHtml).join(' · ')}</p>
+        </div>
+        <footer class="cover__brand"><span>${BRAND}</span><span>kvestovichok.ru</span></footer>
     </div>`;
 }
 
@@ -241,16 +242,13 @@ h2 { font-size: 16pt; margin-top: 6mm; }
 p { margin: 0 0 3mm; }
 .page { height: 273mm; overflow: hidden; position: relative; break-after: page; }
 .flow { break-after: page; }
-.cover { display: flex; flex-direction: column; justify-content: center; gap: 6mm; padding: 20mm; background: var(--tint); border-radius: 8mm; }
-.cover__blob { position: absolute; border-radius: 50%; background: var(--accent); opacity: .15; }
-.cover__blob--1 { width: 120mm; height: 120mm; top: -40mm; right: -40mm; }
-.cover__blob--2 { width: 80mm; height: 80mm; bottom: -25mm; left: -25mm; }
-.cover__theme { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-.cover__title { font-size: 40pt; color: var(--ink); }
-.cover__subtitle { font-size: 16pt; }
-.cover__facts { display: flex; flex-wrap: wrap; gap: 3mm; list-style: none; padding: 0; margin: 0; }
-.cover__facts li { padding: 2mm 5mm; border-radius: 99px; background: white; border: 1.5px solid var(--accent); font-weight: 600; }
-.cover__brand { position: absolute; bottom: 14mm; left: 20mm; font-family: Georgia, serif; font-weight: 700; font-size: 16pt; color: var(--accent); }
+.cover { display: flex; flex-direction: column; border: 1px solid #dcdedc; }
+.cover__photo { display: block; width: 100%; height: 128mm; object-fit: cover; }
+.cover__body { padding: 12mm 14mm 0; }
+.cover__title { font-size: 38pt; line-height: 1.08; color: #1e2227; margin: 0 0 6mm; text-wrap: balance; }
+.cover__subtitle { font-size: 16pt; line-height: 1.4; }
+.cover__facts { font-size: 13pt; font-weight: 600; color: var(--accent); margin-top: 6mm; }
+.cover__brand { margin-top: auto; padding: 0 14mm 10mm; display: flex; justify-content: space-between; font-family: Georgia, serif; font-weight: 700; font-size: 14pt; color: #616871; }
 table { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 10pt; }
 th, td { border: 1px solid #d8ccbd; padding: 2mm 3mm; text-align: left; vertical-align: top; }
 th { background: var(--tint); }
@@ -379,6 +377,12 @@ async function findQuestFile(slug) {
 
 async function buildQuest(slug) {
     const quest = JSON.parse(await readFile(await findQuestFile(slug), 'utf8'));
+    // Обложка с листами квеста: scripts/covers/build.mjs <slug>
+    const coverPhoto = resolve(`public/covers/${slug}-1120.webp`);
+    quest.coverPhoto = await access(coverPhoto).then(
+        () => coverPhoto,
+        () => null,
+    );
     const pages = buildPages(quest);
     const workDir = join(tmpdir(), `quest-${slug}`);
     await mkdir(workDir, { recursive: true });
