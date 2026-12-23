@@ -13,6 +13,7 @@ const API = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/stor
 const headers = { Authorization: `Bearer ${CF_API_TOKEN}` };
 const EVENTS = {
     start_quest: 'Пришли с сайта за квестом (/start <квест>)',
+    start_ref: 'Пришли по ссылке от другого родителя',
     start: 'Открыли бота без квеста',
     gate: 'Попросили подписаться',
     check_fail: '«Я подписался», но подписки нет',

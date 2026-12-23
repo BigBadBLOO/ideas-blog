@@ -26,6 +26,17 @@ async function webhookSecret(token) {
 const questButtons = () =>
     Object.entries(QUESTS).map(([slug, quest]) => [{ text: `${quest.title} · ${quest.ages}`, callback_data: `get:${slug}` }]);
 
+// «Отправить другому родителю»: Telegram откроет выбор чата с готовым текстом и ссылкой на этот же квест.
+// Хвост _ref в ссылке отличает пришедших по совету от пришедших с сайта (счётчик start_ref)
+const REF_SUFFIX = '_ref';
+
+function shareButton(slug) {
+    const link = `https://t.me/kvestovichok_bot?start=${slug}${REF_SUFFIX}`;
+    const text = `Квест для детей «${QUESTS[slug].title}», ${QUESTS[slug].ages}. Бесплатный PDF: распечатать и играть дома.`;
+
+    return { text: 'Отправить другому родителю', url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}` };
+}
+
 // Счётчики воронки по дням: «<дата>:<событие>» → число. Гонка при одновременных апдейтах возможна, для
 // наших объёмов это погрешность в единицы.
 async function track(stats, event) {
@@ -103,8 +114,10 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, STATS }, waitUntil = 
         await callApi('copyMessage', { chat_id: chatId, from_chat_id: TELEGRAM_CHANNEL, message_id: quest.messageId });
         await callApi('sendMessage', {
             chat_id: chatId,
-            text: 'Готово! Распечатайте и играйте. Другие квесты:',
-            reply_markup: { inline_keyboard: questButtons().filter(([button]) => button.callback_data !== `get:${slug}`) },
+            text: 'Готово! Распечатайте и играйте.\n\nЕсли у друзей тоже есть дети, перешлите им этот квест. Другие квесты — ниже.',
+            reply_markup: {
+                inline_keyboard: [[shareButton(slug)], ...questButtons().filter(([button]) => button.callback_data !== `get:${slug}`)],
+            },
         });
 
         return true;
@@ -160,10 +173,12 @@ function createBot({ TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL, STATS }, waitUntil = 
 
         if (update.message?.text) {
             const { chat, from, text } = update.message;
-            const payload = text.startsWith('/start') ? text.split(/\s+/)[1] : undefined;
+            const rawPayload = text.startsWith('/start') ? text.split(/\s+/)[1] : undefined;
+            const isReferral = Boolean(rawPayload?.endsWith(REF_SUFFIX));
+            const payload = isReferral ? rawPayload.slice(0, -REF_SUFFIX.length) : rawPayload;
 
             if (text.startsWith('/start')) {
-                count(payload && QUESTS[payload] ? 'start_quest' : 'start');
+                count(!payload || !QUESTS[payload] ? 'start' : isReferral ? 'start_ref' : 'start_quest');
             }
 
             return payload && QUESTS[payload] ? deliver(chat.id, from.id, payload) : sendMenu(chat.id);
