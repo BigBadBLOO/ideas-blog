@@ -1,5 +1,6 @@
 // Рендер обложек из covers.mjs → public/covers/<id>-480.webp и -1120.webp. Около минуты на кадр (Apple M1).
 // Usage: node scripts/covers/build.mjs [id ...]          без id — только те, которых ещё нет
+//        node scripts/covers/build.mjs --draft [id ...]  быстрый черновик в $TMPDIR/kvestovichok-covers/<id>.jpg
 //        node scripts/covers/build.mjs --cards [id ...]  только листы, без рендера (проверить тексты)
 // Нужны Blender (/opt/homebrew/bin/blender или BLENDER_PATH), Chrome и swiftc (macOS).
 import { execFile, spawn } from 'node:child_process';
@@ -21,6 +22,8 @@ const WIDTHS = [480, 1120];
 const TMP = join(tmpdir(), 'kvestovichok-covers');
 const args = process.argv.slice(2);
 const isCardsOnly = args.includes('--cards');
+// черновик: мелко и быстро, только во временную папку
+const isDraft = args.includes('--draft');
 const exists = (path) =>
     access(path).then(
         () => true,
@@ -152,12 +155,13 @@ if (isCardsOnly) {
 
 const jobs = ids.map((id) => {
     const { cards, layout, ...scene } = COVERS[id];
-    const places = LAYOUTS[layout].slice(-cards.length);
+    const places = layout ? LAYOUTS[layout].slice(-cards.length) : [];
 
     return {
         dist: 52,
         samples: 64,
         ...scene,
+        ...(isDraft && { samples: 24, width: 640, height: 400 }),
         id,
         out: join(TMP, `${id}.jpg`),
         cards: cards.map((_, i) => {
@@ -171,6 +175,10 @@ const jobsPath = join(TMP, 'jobs.json');
 await writeFile(jobsPath, JSON.stringify(jobs));
 
 async function save(id) {
+    if (isDraft) {
+        return;
+    }
+
     await Promise.all(
         WIDTHS.map((width) =>
             sharp(join(TMP, `${id}.jpg`))

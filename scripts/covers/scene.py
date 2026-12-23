@@ -1,6 +1,6 @@
-# Сцена «стол сыщика»: листы и записки на столе у окна. Запускает scripts/covers/build.mjs.
+# Обложки: «стол сыщика» (листы у окна) — для PDF-квестов, сцены из sets.py (job['set']) — для статей. Запускает scripts/covers/build.mjs.
 # blender -b --factory-startup -P scene.py -- jobs.json   (все размеры в сантиметрах)
-import bpy, json, math, random, sys
+import bpy, json, math, os, random, sys
 from mathutils import Vector
 
 jobs = json.load(open(sys.argv[sys.argv.index('--') + 1]))
@@ -379,17 +379,23 @@ def light(job, rnd):
         f.visible_glossy = False
 
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sets.py')).read())
+
 for job in jobs:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     rnd = random.Random(job['id'])
     sc = bpy.context.scene
-    table(*SURFACES[job.get('surface', 'oak')], rnd.random() * 10)
-    for i, c in enumerate(job['cards']):
-        c['top'] = i == len(job['cards']) - 1
-        sheet(c, i, rnd)
-    for p in job.get('props', []):
-        PROPS[p['type']](p, rnd)
-    light(job, rnd)
+    view = None
+    if job.get('set'):
+        view = SETS[job['set']](job, rnd)
+    else:
+        table(*SURFACES[job.get('surface', 'oak')], rnd.random() * 10)
+        for i, c in enumerate(job['cards']):
+            c['top'] = i == len(job['cards']) - 1
+            sheet(c, i, rnd)
+        for p in job.get('props', []):
+            PROPS[p['type']](p, rnd)
+        light(job, rnd)
 
     cam = D.cameras.new('cam')
     cam.lens = 50
@@ -400,7 +406,14 @@ for job in jobs:
     target = Vector((job.get('cx', 0), job.get('cy', 0), 0))
     co.location = target + Vector((0, -math.sin(tilt) * dist, math.cos(tilt) * dist))
     co.rotation_euler = (target - co.location).to_track_quat('-Z', 'Y').to_euler()
-    cam.dof.use_dof = True
+    if view:
+        target = Vector(view['at'])
+        co.location = view['loc']
+        co.rotation_euler = (target - co.location).to_track_quat('-Z', 'Y').to_euler()
+        cam.lens = view['lens']
+        dist = (target - co.location).length
+    cam.clip_end = 2000
+    cam.dof.use_dof = not view
     cam.dof.focus_distance = dist - 0.5
     cam.dof.aperture_fstop = job.get('fstop', 0.05)
     sc.camera = co
@@ -417,7 +430,7 @@ for job in jobs:
     sc.cycles.max_bounces = 8
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = job.get('exposure', 0.6)
+    sc.view_settings.exposure = job.get('exposure', 0.3 if view else 0.6)
     sc.render.resolution_x = job.get('width', 1280)
     sc.render.resolution_y = job.get('height', 800)
     sc.render.image_settings.file_format = 'JPEG'
