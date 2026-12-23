@@ -1,5 +1,5 @@
 // Usage: node --use-system-ca --env-file=.env scripts/bot-stats.mjs [days=7]
-// Воронка бота @kvestovichok_bot за N дней из KV kvestovichok-bot-stats (пишет bot/worker.js).
+// Воронка бота @kvestovichok_bot за N полных дней до вчера (как в yandex-stats.mjs) из KV kvestovichok-bot-stats (пишет bot/worker.js).
 // Env: CF_ACCOUNT_ID, CF_API_TOKEN
 
 const { CF_ACCOUNT_ID, CF_API_TOKEN } = process.env;
@@ -25,7 +25,8 @@ const EVENTS = {
 };
 
 const days = Number(process.argv[2] ?? 7);
-const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
+const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+const today = new Date().toISOString().slice(0, 10);
 
 const namespaces = (await (await fetch(`${API}?per_page=100`, { headers })).json()).result;
 const namespace = namespaces.find((item) => item.title === 'kvestovichok-bot-stats');
@@ -38,7 +39,7 @@ if (!namespace) {
 const { result: keys } = await (await fetch(`${API}/${namespace.id}/keys?limit=1000`, { headers })).json();
 const totals = Object.fromEntries(Object.keys(EVENTS).map((event) => [event, 0]));
 
-for (const { name } of keys.filter((key) => /^\d{4}-\d{2}-\d{2}:/.test(key.name) && key.name.slice(0, 10) >= since)) {
+for (const { name } of keys.filter((key) => /^\d{4}-\d{2}-\d{2}:/.test(key.name) && key.name.slice(0, 10) >= since && key.name.slice(0, 10) < today)) {
     const event = name.slice(11);
     totals[event] = (totals[event] ?? 0) + Number(await (await fetch(`${API}/${namespace.id}/values/${encodeURIComponent(name)}`, { headers })).text());
 }

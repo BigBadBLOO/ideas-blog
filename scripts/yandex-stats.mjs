@@ -1,5 +1,5 @@
 // Usage:
-//   node --use-system-ca --env-file=.env scripts/yandex-stats.mjs metrika [days=7]    трафик, источники, страницы, цели
+//   node --use-system-ca --env-file=.env scripts/yandex-stats.mjs metrika [days=7]    N полных дней до вчера: трафик по дням, источники, страницы, цели
 //   node --use-system-ca --env-file=.env scripts/yandex-stats.mjs webmaster           индексация и поисковые запросы
 // Env: YANDEX_OAUTH_TOKEN (scopes metrika:read, webmaster:hostinfo); номер счётчика берётся из src/site.config.ts
 
@@ -44,14 +44,19 @@ async function metrika(days) {
         throw new Error('В src/site.config.ts не задан yandexMetrikaId');
     }
 
-    const base = `https://api-metrika.yandex.net/stat/v1/data?ids=${COUNTER_ID}&date1=${days}daysAgo&date2=today&accuracy=full`;
+    const base = `https://api-metrika.yandex.net/stat/v1/data?ids=${COUNTER_ID}&date1=${days}daysAgo&date2=yesterday&accuracy=full`;
     const { goals = [] } = await get(`https://api-metrika.yandex.net/management/v1/counter/${COUNTER_ID}/goals`);
-    const goalMetrics = goals.map((goal) => `ym:s:goal${goal.id}reaches`);
+    // Визиты с целью, а не достижения: один человек жмёт кнопку несколько раз
+    const goalMetrics = goals.map((goal) => `ym:s:goal${goal.id}visits`);
 
     const totals = await get(`${base}&metrics=${['ym:s:visits', 'ym:s:users', 'ym:s:bounceRate', 'ym:s:avgVisitDurationSeconds', ...goalMetrics].join(',')}`);
     const [visits, users, bounce, duration, ...goalValues] = totals.totals;
     console.log(`\nЗа ${days} дн.: визитов ${visits}, посетителей ${users}, отказов ${bounce.toFixed(1)}%, время ${Math.round(duration)} с`);
-    goals.forEach((goal, i) => console.log(`Цель «${goal.name}»: ${goalValues[i]}`));
+    goals.forEach((goal, i) => console.log(`Цель «${goal.name}»: ${goalValues[i]} визитов (${((goalValues[i] / visits) * 100).toFixed(1)}%)`));
+
+    const daily = await get(`${base}&metrics=${['ym:s:visits', 'ym:s:bounceRate', ...goalMetrics.slice(0, 1)].join(',')}&dimensions=ym:s:date&sort=ym:s:date`);
+    console.log('\nПо дням:');
+    table(daily.data.map((row) => ({ день: row.dimensions[0].name, визиты: row.metrics[0], отказы: `${row.metrics[1].toFixed(0)}%`, 'с целью': row.metrics[2] ?? 0 })));
 
     const sources = await get(`${base}&metrics=ym:s:visits&dimensions=ym:s:lastTrafficSource,ym:s:lastSourceEngine&sort=-ym:s:visits&limit=15`);
     console.log('\nИсточники:');
