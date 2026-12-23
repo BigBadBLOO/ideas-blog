@@ -1,6 +1,7 @@
 // Usage:
 //   node --use-system-ca --env-file=.env scripts/telegram.mjs check          бот, права в канале и число подписчиков
 //   node --use-system-ca --env-file=.env scripts/telegram.mjs publish [N]    опубликовать до N постов, чьё время наступило
+//   … telegram.mjs replace-file <id>   заменить PDF в вышедшем посте;   … set-photo <png>   аватар канала
 // Env: TELEGRAM_BOT_TOKEN (от @BotFather), TELEGRAM_CHANNEL (например @kvestovichok)
 // Очередь: content-src/telegram/posts.json — { id, text (HTML), file?, pin?, scheduledFor, status }
 
@@ -53,7 +54,7 @@ async function check() {
     const member = await callApi('getChatMember', { chat_id: TELEGRAM_CHANNEL, user_id: me.id });
     const subscribers = await callApi('getChatMemberCount', { chat_id: TELEGRAM_CHANNEL });
     console.log(`Бот @${me.username}, канал «${chat.title}», статус: ${member.status}, подписчиков: ${subscribers}`);
-    console.log(`Публикация: ${member.can_post_messages ? 'да' : 'нет'}, закрепление: ${member.can_pin_messages ?? member.can_edit_messages ? 'да' : 'нет'}`);
+    console.log(`Публикация: ${member.can_post_messages ? 'да' : 'нет'}, закрепление: ${member.can_pin_messages ?? member.can_edit_messages ? 'да' : 'нет'}, правка: ${member.can_edit_messages ? 'да' : 'нет'}, смена аватара: ${member.can_change_info ? 'да' : 'нет'}`);
 }
 
 // Картинка поста — пин статьи, на которую ссылается пост. Без картинки Дзен (@zen_sync_bot) переносит пост
@@ -132,13 +133,42 @@ async function publish(limit) {
     console.log(`Опубликовано ${due.filter((post) => post.status === 'published').length} из ${due.length}`);
 }
 
+// Обновить PDF в уже вышедшем посте: бот копирует людям именно этот пост, поэтому номер сообщения не меняется
+async function replaceFile(id) {
+    const post = JSON.parse(await readFile(QUEUE_PATH, 'utf8')).find((item) => item.id === id);
+
+    if (!post?.file || !post.messageId) {
+        throw new Error(`нет опубликованного поста с файлом: ${id}`);
+    }
+
+    const form = new FormData();
+    form.append('chat_id', TELEGRAM_CHANNEL);
+    form.append('message_id', String(post.messageId));
+    form.append('media', JSON.stringify({ type: 'document', media: 'attach://pdf', caption: post.text, parse_mode: 'HTML' }));
+    form.append('pdf', new Blob([await readFile(post.file)], { type: 'application/pdf' }), basename(post.file));
+    const message = await callApi('editMessageMedia', form);
+    console.log(`✓ ${id}: сообщение ${message.message_id}, ${message.document.file_name}, ${message.document.file_size} байт`);
+}
+
+async function setPhoto(path) {
+    const form = new FormData();
+    form.append('chat_id', TELEGRAM_CHANNEL);
+    form.append('photo', new Blob([await readFile(path)], { type: 'image/png' }), basename(path));
+    await callApi('setChatPhoto', form);
+    console.log('✓ аватар канала обновлён');
+}
+
 const [command, arg] = process.argv.slice(2);
 
 if (command === 'check') {
     await check();
 } else if (command === 'publish') {
     await publish(Number(arg ?? 1));
+} else if (command === 'replace-file') {
+    await replaceFile(arg);
+} else if (command === 'set-photo') {
+    await setPhoto(arg);
 } else {
-    console.error('Команда: check | publish [N]');
+    console.error('Команда: check | publish [N] | replace-file <id поста> | set-photo <png>');
     process.exit(1);
 }
