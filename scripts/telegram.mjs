@@ -1,9 +1,10 @@
 // Usage:
 //   node --use-system-ca --env-file=.env scripts/telegram.mjs check          бот, права в канале и число подписчиков
 //   node --use-system-ca --env-file=.env scripts/telegram.mjs publish [N]    опубликовать до N постов, чьё время наступило
+//   … telegram.mjs poll-results <id>   закрыть опрос и записать итог
 //   … telegram.mjs replace-file <id>   заменить PDF в вышедшем посте;   … set-photo <png>   аватар канала
 // Env: TELEGRAM_BOT_TOKEN (от @BotFather), TELEGRAM_CHANNEL (например @kvestovichok)
-// Очередь: content-src/telegram/posts.json — { id, text (HTML), file?, pin?, scheduledFor, status }
+// Очередь: content-src/telegram/posts.json — { id, text (HTML), file?, poll?, pin?, scheduledFor, status }
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -76,7 +77,27 @@ async function findPhoto(post) {
     return join(dir, pins[hash % pins.length]);
 }
 
+// Опрос: poll = { question, options, multiple?, correct?, explanation? }; correct — номер верного ответа с нуля (викторина).
+// Текст поста идёт описанием над вариантами. Итоги: команда poll-results.
+async function sendPoll({ text, poll }) {
+    const isQuiz = poll.correct !== undefined;
+
+    return callApi('sendPoll', {
+        chat_id: TELEGRAM_CHANNEL,
+        question: poll.question,
+        options: poll.options.map((option) => ({ text: option })),
+        type: isQuiz ? 'quiz' : 'regular',
+        ...(text && { description: text, description_parse_mode: 'HTML' }),
+        ...(poll.multiple && { allows_multiple_answers: true }),
+        ...(isQuiz && { correct_option_ids: [poll.correct], explanation: poll.explanation }),
+    });
+}
+
 async function sendPost(post) {
+    if (post.poll) {
+        return sendPoll(post);
+    }
+
     const photo = !post.file && (await findPhoto(post));
 
     if (photo) {
@@ -150,6 +171,22 @@ async function replaceFile(id) {
     console.log(`✓ ${id}: сообщение ${message.message_id}, ${message.document.file_name}, ${message.document.file_size} байт`);
 }
 
+// Бот видит голоса в канале, только когда закрывает опрос: команда завершает его и записывает итог в очередь
+async function closePoll(id) {
+    const queue = JSON.parse(await readFile(QUEUE_PATH, 'utf8'));
+    const post = queue.find((item) => item.id === id);
+
+    if (!post?.poll || !post.messageId) {
+        throw new Error(`нет опубликованного опроса: ${id}`);
+    }
+
+    const result = await callApi('stopPoll', { chat_id: TELEGRAM_CHANNEL, message_id: post.messageId });
+    post.poll.results = Object.fromEntries(result.options.map((option) => [option.text, option.voter_count]));
+    post.poll.voters = result.total_voter_count;
+    await writeFile(QUEUE_PATH, `${JSON.stringify(queue, null, 2)}\n`);
+    console.log(post.poll.question, post.poll.results, `проголосовали: ${post.poll.voters}`);
+}
+
 async function setPhoto(path) {
     const form = new FormData();
     form.append('chat_id', TELEGRAM_CHANNEL);
@@ -166,9 +203,11 @@ if (command === 'check') {
     await publish(Number(arg ?? 1));
 } else if (command === 'replace-file') {
     await replaceFile(arg);
+} else if (command === 'poll-results') {
+    await closePoll(arg);
 } else if (command === 'set-photo') {
     await setPhoto(arg);
 } else {
-    console.error('Команда: check | publish [N] | replace-file <id поста> | set-photo <png>');
+    console.error('Команда: check | publish [N] | replace-file <id поста> | poll-results <id опроса> | set-photo <png>');
     process.exit(1);
 }

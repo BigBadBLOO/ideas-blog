@@ -4,7 +4,7 @@
 //   node --use-system-ca --env-file=.env scripts/vk.mjs publish [N]         повторить в ВК до N постов, уже вышедших в Telegram
 //   node --use-system-ca --env-file=.env scripts/vk.mjs stats [days=7]        охват, посетители и просмотры постов (нужен вход VK ID)
 // Env: VK_GROUP_TOKEN (ключ сообщества с правом «стена»), VK_GROUP_ID (число), VK_APP_ID + .vk-oauth.json (личный вход VK ID, только для stats)
-// Очередь общая с Telegram: content-src/telegram/posts.json. В ВК уходят посты без файла, вышедшие в Telegram
+// Очередь общая с Telegram: content-src/telegram/posts.json. В ВК уходят посты без файла и опроса, вышедшие в Telegram
 // не раньше VK_SINCE; после публикации у поста появляется vkPostId.
 // Ключ сообщества не умеет загружать фото на стену, поэтому картинка поста — превью ссылки на статью (og:image).
 
@@ -105,7 +105,7 @@ async function preview(id) {
 async function publish(limit) {
     const queue = JSON.parse(await readFile(QUEUE_PATH, 'utf8'));
     const due = queue
-        .filter((post) => post.status === 'published' && !post.file && !post.vkPostId && post.scheduledFor >= VK_SINCE)
+        .filter((post) => post.status === 'published' && !post.file && !post.poll && !post.vkPostId && post.scheduledFor >= VK_SINCE)
         .slice(0, limit);
 
     for (const post of due) {
