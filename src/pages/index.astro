@@ -1,35 +1,70 @@
 ---
 import ArticleCard from '@/components/ArticleCard.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import Mascot from '@/components/Mascot.astro';
+import Cover from '@/components/Cover.astro';
 import TelegramCta from '@/components/TelegramCta.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getListedArticles, getListedProducts, isInSeason } from '@/lib/content';
-import { CATEGORIES, SITE } from '@/site.config';
+import { SITE } from '@/site.config';
 
 // Главная собирается при каждом деплое, поэтому сезонный блок меняется сам по датам season у статей.
 const listed = await getListedArticles();
 const seasonal = listed.filter((article) => isInSeason(article.data.season)).slice(0, 6);
 const articles = listed.filter((article) => !seasonal.includes(article)).slice(0, 9);
 
-// Товары, на которые ссылаются сезонные статьи, — первыми.
-const seasonalProductIds = new Set(seasonal.flatMap((article) => article.data.products.map((product) => product.id)));
-const products = (await getListedProducts()).sort(
-    (a, b) => Number(seasonalProductIds.has(b.id)) - Number(seasonalProductIds.has(a.id)),
-);
+// Первым — квест, который сезонные статьи чаще всего предлагают главным (он же на фото вверху страницы).
+const getSeasonalRank = (id: string) => seasonal.filter((article) => article.data.products[0]?.id === id).length;
+const products = (await getListedProducts()).sort((a, b) => getSeasonalRank(b.id) - getSeasonalRank(a.id));
+
+// Самый короткий путь к готовому сценарию: по возрасту или по поводу
+const PICKS = [
+    {
+        title: 'Сколько лет ребёнку?',
+        links: [
+            { title: '5–6 лет', href: '/kvesty/kvest-dlya-detej-na-den-rozhdeniya-doma/' },
+            { title: '7–8 лет', href: '/kvesty/kvest-dlya-detej-7-8-let/' },
+            { title: '9–12 лет', href: '/kvesty/kvest-dlya-detej-10-12-let/' },
+        ],
+    },
+    {
+        title: 'Какой повод?',
+        links: [
+            { title: 'Новый год', href: '/kvesty/novogodnij-kvest-dlya-detej/' },
+            { title: 'День рождения', href: '/prazdniki/scenarij-dnya-rozhdeniya-rebenka-doma/' },
+            { title: 'Просто поиграть', href: '/konkursy-i-igry/igry-na-den-rozhdeniya-dlya-detej/' },
+        ],
+    },
+];
+const heroProduct = products[0];
 ---
 
 <BaseLayout title={SITE.name} description={SITE.tagline}>
     <div class="stack home">
         <section class="hero">
-            <Mascot size={170} variant="full" class="hero__mascot" />
-            <h1>Детский праздник дома — <mark>без подготовки</mark></h1>
-            <p class="muted">
-                Готовые квесты с поиском подарка, конкурсы и игры по возрастам. Скачайте, распечатайте — и праздник
-                готов.
-            </p>
-            <a class="button" href="/magazin/">Бесплатные квесты для печати</a>
+            <div class="hero__text">
+                <h1>Квест для ребёнка дома: распечатать, спрятать, играть</h1>
+                <p>Готовые записки с загадками и шифрами, места для тайников и ответы для взрослого. На подготовку уйдёт меньше часа.</p>
+                <a class="button button--telegram" href="/magazin/">Выбрать квест для печати</a>
+            </div>
+            {heroProduct && <Cover id={heroProduct.id} sizes="(max-width: 800px) 92vw, 560px" isPriority />}
         </section>
+
+        <nav class="picks" aria-label="Подобрать сценарий">
+            {
+                PICKS.map((pick) => (
+                    <div>
+                        <h2>{pick.title}</h2>
+                        <ul>
+                            {pick.links.map((link) => (
+                                <li>
+                                    <a href={link.href}>{link.title}</a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))
+            }
+        </nav>
 
         {
             seasonal.length > 0 && (
@@ -43,17 +78,6 @@ const products = (await getListedProducts()).sort(
                 </section>
             )
         }
-
-        <nav class="categories">
-            {
-                Object.entries(CATEGORIES).map(([slug, category]) => (
-                    <a class="categories__item" href={`/${slug}/`}>
-                        <strong>{category.title}</strong>
-                        <span class="muted">{category.description}</span>
-                    </a>
-                ))
-            }
-        </nav>
 
         {
             products.length > 0 && (
@@ -79,71 +103,91 @@ const products = (await getListedProducts()).sort(
 
 <style>
     .home {
-        gap: 48px;
+        gap: 56px;
+    }
+
+    .home h2 {
+        margin: 0;
+        font-size: 1.6rem;
     }
 
     .hero {
-        position: relative;
-        padding: 8px 0;
-    }
-
-    .hero > :not(:global(.hero__mascot)) {
-        max-width: var(--content-width);
-    }
-
-    .hero :global(.hero__mascot) {
-        position: absolute;
-        right: 40px;
-        top: 0;
-        transform: rotate(14deg);
-    }
-
-    .hero h1 mark {
-        background: linear-gradient(transparent 58%, #ffd3b5 58%);
-        color: inherit;
-    }
-
-    @media (max-width: 900px) {
-        .hero :global(.hero__mascot) {
-            display: none;
-        }
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 40px;
+        align-items: center;
     }
 
     .hero h1 {
-        margin: 0 0 12px;
-        font-size: 2.4rem;
+        margin: 0;
+        font-size: 2.5rem;
+        line-height: 1.12;
     }
 
     .hero p {
-        margin: 0 0 24px;
+        margin: 16px 0 24px;
     }
 
-    @media (max-width: 640px) {
-        .hero h1 {
-            font-size: 1.9rem;
-        }
-    }
-
-    .categories {
+    .picks {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 16px;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 40px;
+        padding: 24px 0;
+        border-block: 1px solid var(--color-border);
     }
 
-    .categories__item {
+    .home .picks h2 {
+        font-size: 1.15rem;
+    }
+
+    .picks ul {
         display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding: 20px;
-        border-radius: var(--radius);
-        background: var(--color-surface);
-        border: 1.5px solid var(--color-border);
-        color: inherit;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .picks a {
+        display: block;
+        padding: 10px 14px;
+        border: 1px solid var(--color-text);
+        border-radius: var(--radius-small);
+        color: var(--color-text);
         text-decoration: none;
     }
 
-    .categories__item strong {
-        font-size: 1.1rem;
-        font-weight: 800;
+    .picks a:hover {
+        background: var(--color-text);
+        color: #fff;
+    }
+
+    @media (max-width: 800px) {
+        .home {
+            gap: 44px;
+        }
+
+        .hero,
+        .picks {
+            grid-template-columns: 1fr;
+        }
+
+        .hero {
+            gap: 24px;
+        }
+
+        .hero h1 {
+            font-size: 1.9rem;
+        }
+
+        .hero .button {
+            display: block;
+        }
+
+        .picks a {
+            padding: 9px 11px;
+            font-size: 0.95rem;
+        }
     }
 </style>

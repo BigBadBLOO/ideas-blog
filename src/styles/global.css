@@ -1,22 +1,24 @@
 :root {
-    --color-bg: #fff8ee;
-    --color-surface: #ffffff;
-    --color-text: #2b2118;
-    --color-muted: #7a6a5c;
-    --color-accent: #ff6b2c;
-    --color-accent-dark: #d9531a;
-    --color-border: #f0e3d3;
-    --color-telegram: #229ed9;
-    --radius: 16px;
-    --radius-small: 10px;
+    --color-bg: #ffffff;
+    --color-surface: #f3f4f3;
+    --color-text: #1e2227;
+    --color-muted: #616871;
+    --color-accent: #c8401b;
+    --color-accent-dark: #a63212;
+    --color-border: #dcdedc;
+    --color-telegram: #1b7fb3;
+    --radius: 8px;
+    --radius-small: 6px;
     --gap: 24px;
     --content-width: 720px;
     --page-width: 1120px;
     --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-display: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    /* как на пинах и в PDF; на Android вместо Georgia — системный Noto Serif */
+    --font-display: Georgia, 'Noto Serif', 'PT Serif', serif;
+    --font-code: 'PT Mono', ui-monospace, Menlo, Consolas, 'Roboto Mono', monospace;
     --font-hand: 'Caveat', 'Segoe Print', cursive;
     --color-note-ink: #1f3a8a;
-    --color-route: #ff6b2c;
+    --color-route: #c8401b;
 }
 
 *,
@@ -27,8 +29,6 @@
 
 html {
     background-color: var(--color-bg);
-    background-image: radial-gradient(#f1e2cc 1px, transparent 1px);
-    background-size: 18px 18px;
     color: var(--color-text);
     font-family: var(--font);
     font-size: 17px;
@@ -58,13 +58,9 @@ h1,
 h2,
 h3 {
     font-family: var(--font-display);
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-}
-
-h3 {
     font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
 }
 
 .container {
@@ -93,13 +89,29 @@ h3 {
 .button {
     display: inline-block;
     align-self: flex-start;
-    padding: 12px 24px;
-    border-radius: 999px;
+    padding: 13px 22px;
+    border-radius: var(--radius);
     background: var(--color-accent);
     color: #fff;
-    font-weight: 700;
+    font-weight: 500;
+    text-align: center;
     text-decoration: none;
-    box-shadow: 0 4px 0 var(--color-accent-dark);
+}
+
+a:focus-visible,
+summary:focus-visible,
+[role='checkbox']:focus-visible {
+    outline: 3px solid var(--color-telegram);
+    outline-offset: 3px;
+}
+
+/* Главное действие сайта — забрать PDF в Telegram; выглядит одинаково везде */
+.button--telegram {
+    background: var(--color-telegram);
+}
+
+.button--telegram:hover {
+    background: #14648e;
 }
 
 .button:hover {
@@ -110,6 +122,15 @@ h3 {
 .button--disabled:hover {
     background: var(--color-muted);
     cursor: default;
+}
+
+/* Заголовок раздела и вступление — одним блоком */
+.listing > h1 {
+    margin: 0 0 -12px;
+}
+
+.listing > .muted {
+    margin: 0 0 8px;
 }
 
 .muted {
@@ -126,20 +147,8 @@ h3 {
 }
 
 .prose h2 {
-    position: relative;
-    padding-top: 16px;
-    padding-left: 30px;
-}
-
-/* звёздочка у разделов */
-.prose h2::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: calc(16px + 0.1em);
-    width: 22px;
-    height: 22px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 6.4L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.6z' fill='%23ffb020'/%3E%3C/svg%3E") center / contain no-repeat;
+    margin: 56px 0 16px;
+    font-size: 1.6rem;
 }
 
 .prose ol,
@@ -150,9 +159,8 @@ h3 {
 .prose blockquote {
     margin: 0;
     padding: 12px 20px;
-    border-left: 4px solid var(--color-accent);
     background: var(--color-surface);
-    border-radius: 0 var(--radius-small) var(--radius-small) 0;
+    border-radius: var(--radius-small);
 }
 
 /* Шаги «### 7. Название» (src/lib/article-html.ts): номер в кружке, пунктирный маршрут между шагами */
@@ -183,50 +191,34 @@ h3 {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: var(--color-accent);
-    color: #fff;
+    border: 2px solid var(--color-accent);
+    color: var(--color-accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 1rem;
-    font-weight: 800;
-    box-shadow: 0 3px 0 var(--color-accent-dark);
+    font-weight: 700;
+    font-variant-numeric: lining-nums;
 }
 
-/* Записка: бумага в линейку, скотч, рукописный шрифт */
+/* Записка: бумага в линейку, рукописный шрифт */
 .prose blockquote.note {
     position: relative;
     margin: 18px 0 0;
     padding: 18px 20px 14px;
     border: 0;
-    border-radius: 4px;
-    background-color: #fff;
-    background-image: repeating-linear-gradient(transparent 0 29px, #dbe7ff 29px 30px);
+    border-radius: 2px;
+    background-color: #fdfcf8;
+    background-image: repeating-linear-gradient(transparent 0 29px, #d3dff5 29px 30px);
     background-position: 0 14px;
-    box-shadow: 0 8px 18px rgba(90, 60, 20, 0.13);
-    transform: rotate(-0.8deg);
+    box-shadow:
+        0 0 0 1px rgba(30, 34, 39, 0.07),
+        0 2px 5px rgba(30, 34, 39, 0.14);
     font-family: var(--font-hand);
     font-size: 1.55rem;
     font-weight: 700;
     line-height: 30px;
     color: var(--color-note-ink);
-}
-
-.prose h3.step:nth-of-type(even) + blockquote.note,
-.prose blockquote.note + blockquote.note {
-    transform: rotate(0.7deg);
-}
-
-.prose blockquote.note::before {
-    content: '';
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    width: 84px;
-    height: 22px;
-    margin-left: -42px;
-    background: rgba(255, 200, 120, 0.55);
-    transform: rotate(-3deg);
 }
 
 .prose blockquote.note p {
@@ -240,11 +232,11 @@ h3 {
 }
 
 .prose blockquote.note .note-code {
-    font-family: var(--font);
-    font-size: 1.1rem;
+    font-family: var(--font-code);
+    font-size: 1.15rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    color: #2b2118;
+    letter-spacing: 0.08em;
+    color: var(--color-text);
 }
 
 .prose blockquote.note code {
@@ -258,7 +250,7 @@ h3 {
     gap: 6px;
     margin: 10px 0 0;
     font-size: 0.75rem;
-    color: #9a8572;
+    color: var(--color-muted);
 }
 
 .prose .note-cut::before {
@@ -268,7 +260,7 @@ h3 {
 .prose .note-cut::after {
     content: '';
     flex: 1;
-    border-top: 1.5px dashed #d8c3ad;
+    border-top: 1.5px dashed #b9bdb9;
 }
 
 .prose .answer strong:first-child {
@@ -278,34 +270,53 @@ h3 {
     color: #1b5e20;
 }
 
+/* Письмо целиком: бумага и почерк */
+.prose blockquote.letter {
+    margin: 20px 0;
+    padding: 24px 24px 28px;
+    border-radius: 2px;
+    background: #fdf8ec;
+    box-shadow:
+        0 0 0 1px rgba(30, 34, 39, 0.07),
+        0 2px 5px rgba(30, 34, 39, 0.14);
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-note-ink);
+}
+
+.prose blockquote.letter p {
+    margin: 0;
+}
+
+.prose blockquote.letter p + p {
+    margin-top: 12px;
+}
+
 /* Чек-лист подготовки: отметки — скрипт в [slug].astro */
 .prose .checklist {
     list-style: none;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    border-top: 1px solid var(--color-border);
 }
 
 .prose .checklist > li {
     position: relative;
-    padding: 10px 14px 10px 46px;
-    border-radius: 12px;
-    background: var(--color-surface);
-    border: 1.5px solid var(--color-border);
+    padding: 11px 0 11px 34px;
+    border-bottom: 1px solid var(--color-border);
     cursor: pointer;
-    user-select: none;
 }
 
 .prose .checklist > li::before {
     content: '';
     position: absolute;
-    left: 14px;
-    top: 13px;
+    left: 2px;
+    top: 15px;
     width: 18px;
     height: 18px;
-    border-radius: 6px;
-    border: 2px solid var(--color-accent);
+    border-radius: 3px;
+    border: 2px solid var(--color-text);
 }
 
 .prose .checklist > li.is-done {
@@ -314,118 +325,6 @@ h3 {
 }
 
 .prose .checklist > li.is-done::before {
+    border-color: var(--color-accent);
     background: var(--color-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' stroke='white' stroke-width='2.5' fill='none'/%3E%3C/svg%3E") center / 16px no-repeat;
-}
-
-/* Призыв посреди статьи (src/pages/[category]/[slug].astro, #inline-cta) */
-.prose .inline-cta {
-    position: relative;
-    margin: 36px 0;
-    padding: 20px 18px;
-    border-radius: 22px;
-    background: #e3f4fd;
-    border: 2px solid #9fd8f5;
-}
-
-.prose .inline-cta__mascot {
-    position: absolute;
-    top: -14px;
-    right: 14px;
-    transform: rotate(12deg);
-}
-
-.prose .inline-cta__title {
-    margin: 0 0 6px;
-    padding-right: 48px;
-    font-size: 1.3rem;
-    font-weight: 800;
-    line-height: 1.2;
-}
-
-.prose .inline-cta__text {
-    margin: 0 0 16px;
-    font-size: 0.95rem;
-}
-
-.prose .inline-cta__row {
-    display: flex;
-    align-items: flex-end;
-    gap: 16px;
-}
-
-.prose .inline-cta__button {
-    display: inline-block;
-    padding: 12px 20px;
-    border-radius: 999px;
-    background: var(--color-telegram);
-    box-shadow: 0 4px 0 #1a7fae;
-    color: #fff;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.prose .inline-cta__hint {
-    margin: 10px 0 0;
-    font-size: 0.8rem;
-    color: #5b7a8c;
-}
-
-/* Телефон с чатом бота: что придёт в Telegram */
-.prose .inline-cta__phone {
-    flex: none;
-    width: 128px;
-    margin-left: auto;
-    padding: 7px;
-    border-radius: 22px;
-    background: #1c1c1e;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-}
-
-.prose .inline-cta__screen {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px 7px;
-    border-radius: 16px;
-    background: #cfe3ef;
-}
-
-.prose .inline-cta__bubble,
-.prose .inline-cta__file {
-    display: block;
-    padding: 5px 6px;
-    border-radius: 10px;
-    background: #fff;
-    font-size: 9px;
-    line-height: 1.25;
-}
-
-.prose .inline-cta__bubble img {
-    display: block;
-    width: 100%;
-    border-radius: 6px;
-}
-
-.prose .inline-cta__file {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-weight: 600;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.prose .inline-cta__file i {
-    flex: none;
-    width: 14px;
-    height: 18px;
-    border-radius: 3px;
-    background: #e53935;
-}
-
-@media (max-width: 360px) {
-    .prose .inline-cta__phone {
-        display: none;
-    }
 }

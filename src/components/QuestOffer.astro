@@ -1,0 +1,78 @@
+---
+// Предложение забрать готовый PDF: фото листов, что внутри, кнопка в Telegram.
+import type { CollectionEntry } from 'astro:content';
+import Cover from '@/components/Cover.astro';
+import TelegramQr from '@/components/TelegramQr.astro';
+import { formatAges } from '@/lib/format';
+import { SITE } from '@/site.config';
+
+interface Props {
+    product: CollectionEntry<'products'>;
+    title?: string;
+    isPriority?: boolean;
+}
+
+const { product, title, isPriority = false } = Astro.props;
+const { ages, pages } = product.data;
+// кавычки внутри кавычек: «Секретные агенты: операция „Именинник“»
+const name = product.data.title.replaceAll('«', '„').replaceAll('»', '“');
+const href = `${SITE.telegramBotUrl}?start=${product.id}`;
+const facts = `${pages ? `${pages} страниц A4 для детей` : 'Для детей'} ${formatAges(ages)}`;
+---
+
+<aside class="offer">
+    <a class="offer__photo" href={href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <Cover id={product.id} sizes="(max-width: 640px) 92vw, 340px" isPriority={isPriority} />
+    </a>
+    <div class="offer__body">
+        <p class="offer__title">{title ?? `Готовый квест «${name}»`}</p>
+        <p class="offer__text">{title && `Возьмите готовый квест «${name}». `}{facts}. Распечатайте, разрежьте и играйте.</p>
+        <a class="button button--telegram offer__button" href={href} target="_blank" rel="noopener">Забрать PDF в Telegram бесплатно</a>
+        <p class="offer__hint">Нужна подписка на наш канал. В чате с ботом нажмите «Запустить».</p>
+        <TelegramQr href={href} />
+    </div>
+</aside>
+
+<style>
+    .offer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: center;
+    }
+
+    .offer__title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .offer__text {
+        margin: 8px 0 16px;
+        line-height: 1.45;
+    }
+
+    .offer__button {
+        display: block;
+    }
+
+    .offer__hint {
+        margin: 8px 0 0;
+        color: var(--color-muted);
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    @media (max-width: 640px) {
+        .offer {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .offer__title {
+            font-size: 1.25rem;
+        }
+    }
+</style>

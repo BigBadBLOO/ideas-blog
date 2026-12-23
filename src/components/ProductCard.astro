@@ -1,52 +1,55 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import ProductCover from '@/components/ProductCover.astro';
+import Cover from '@/components/Cover.astro';
 import { isProductFree } from '@/lib/content';
+import { formatAges } from '@/lib/format';
 
 interface Props {
     product: CollectionEntry<'products'>;
 }
 
 const { product } = Astro.props;
-const { title, description, theme, ages, price, coverColor } = product.data;
-const isFree = isProductFree(product);
+const { title, description, ages, pages, price } = product.data;
+const facts = [formatAges(ages), pages && `${pages} страниц`, isProductFree(product) ? 'бесплатно в Telegram' : `${price} ₽`];
 ---
 
 <a class="product-card" href={`/magazin/${product.id}/`}>
-    <ProductCover title={title} theme={theme} ages={ages} color={coverColor} />
-    <div class="product-card__body">
-        <span class="product-card__title">{title}</span>
-        <span class="product-card__description">{description}</span>
-        <span class="product-card__price">{isFree ? 'Бесплатно в Telegram' : `${price} ₽`}</span>
-    </div>
+    <Cover id={product.id} sizes="(max-width: 640px) 92vw, 350px" />
+    <span class="product-card__title">{title}</span>
+    <span class="product-card__description">{description}</span>
+    <span class="product-card__facts">{facts.filter(Boolean).join(', ')}</span>
 </a>
 
 <style>
     .product-card {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 6px;
         color: inherit;
         text-decoration: none;
     }
 
-    .product-card__body {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
+    .product-card__title {
+        margin-top: 6px;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.25;
     }
 
-    .product-card__title {
-        font-weight: 700;
+    .product-card:hover .product-card__title {
+        color: var(--color-accent-dark);
+        text-decoration: underline;
+        text-underline-offset: 3px;
     }
 
     .product-card__description {
-        color: var(--color-muted);
-        font-size: 0.9rem;
+        font-size: 0.95rem;
+        line-height: 1.45;
     }
 
-    .product-card__price {
-        color: var(--color-accent-dark);
-        font-weight: 700;
+    .product-card__facts {
+        color: var(--color-muted);
+        font-size: 0.9rem;
     }
 </style>

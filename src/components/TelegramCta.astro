@@ -19,57 +19,43 @@ const href = quest ? `${SITE.telegramBotUrl}?start=${quest}` : SITE.telegramBotU
 ---
 
 <aside class="telegram-cta">
-    <Mascot size={64} class="telegram-cta__mascot" />
+    <Mascot size={48} />
     <p class="telegram-cta__title">{title}</p>
     <p class="telegram-cta__text">{text}</p>
-    <a class="telegram-cta__button" href={href} target="_blank" rel="noopener">Забрать в Telegram</a>
+    <a class="button button--telegram telegram-cta__button" href={href} target="_blank" rel="noopener">Забрать в Telegram</a>
     <p class="telegram-cta__hint">Откроется чат с ботом — нажмите «Запустить», и квест придёт через секунду.</p>
     <TelegramQr href={href} />
 </aside>
 
 <style>
     .telegram-cta {
-        position: relative;
-        padding: 24px 22px;
-        border-radius: 22px;
-        background: #e3f4fd;
-        border: 2px solid #9fd8f5;
-    }
-
-    .telegram-cta :global(.telegram-cta__mascot) {
-        position: absolute;
-        top: -22px;
-        right: 16px;
-        transform: rotate(10deg);
+        padding: 28px 24px;
+        border-radius: var(--radius);
+        background: #e8f1f6;
     }
 
     .telegram-cta__title {
-        margin: 0;
-        padding-right: 64px;
+        margin: 12px 0 0;
         font-family: var(--font-display);
-        font-size: 1.3rem;
-        font-weight: 800;
+        font-size: 1.35rem;
+        font-weight: 700;
         line-height: 1.2;
+    }
+
+    .telegram-cta__text {
+        max-width: 60ch;
+        margin: 8px 0 18px;
     }
 
     .telegram-cta__hint {
         margin: 10px 0 0;
-        font-size: 0.85rem;
         color: var(--color-muted);
+        font-size: 0.85rem;
     }
 
-    .telegram-cta__text {
-        margin: 8px 0 16px;
-    }
-
-    .telegram-cta__button {
-        display: inline-block;
-        padding: 12px 24px;
-        border-radius: 999px;
-        background: var(--color-telegram);
-        box-shadow: 0 4px 0 #1a7fae;
-        color: #fff;
-        font-weight: 700;
-        text-decoration: none;
+    @media (max-width: 640px) {
+        .telegram-cta__button {
+            display: block;
+        }
     }
 </style>

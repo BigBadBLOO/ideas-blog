@@ -1,86 +1,71 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORIES } from '@/site.config';
+import Cover from '@/components/Cover.astro';
+import { formatAges } from '@/lib/format';
 
 interface Props {
     article: CollectionEntry<'articles'>;
 }
 
 const { article } = Astro.props;
-const { title, description, category } = article.data;
+const { title, category, ages } = article.data;
 ---
 
 <a class="article-card" href={`/${category}/${article.id}/`}>
-    {/* верх первого пина статьи — та же картинка, что человек видел в Pinterest */}
-    {article.data.pinTitles.length > 0 && (
-        <span class="article-card__cover">
-            <img src={`/pins/${article.id}/1.png`} alt="" loading="lazy" width="1000" height="1500" />
-        </span>
-    )}
-    <span class="article-card__category">{CATEGORIES[category].title}</span>
-    <span class="article-card__title">{title}</span>
-    <span class="article-card__description">{description}</span>
+    <Cover id={article.id} sizes="(max-width: 640px) 92vw, 350px" />
+    <span class="article-card__text">
+        <span class="article-card__title">{title}</span>
+        {ages.length > 0 && <span class="article-card__ages">{formatAges(ages)}</span>}
+    </span>
 </a>
 
 <style>
     .article-card {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 14px 14px 20px;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        background: var(--color-surface);
+        gap: 12px;
         color: inherit;
         text-decoration: none;
-        transition:
-            transform 0.15s,
-            box-shadow 0.15s;
     }
 
-    .article-card:hover {
-        transform: translateY(-3px) rotate(-0.4deg);
-        box-shadow: 0 10px 24px rgba(90, 60, 20, 0.12);
-    }
-
-    .article-card__cover {
-        display: block;
-        aspect-ratio: 16 / 10;
-        margin-bottom: 6px;
-        overflow: hidden;
-        border-radius: 10px;
-        background: var(--color-bg);
-    }
-
-    .article-card__cover img {
-        display: block;
-        width: 100%;
-        height: auto;
-    }
-
-    .article-card__category,
-    .article-card__title,
-    .article-card__description {
-        padding: 0 6px;
-    }
-
-    .article-card__category {
-        color: var(--color-accent-dark);
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+    .article-card__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
     }
 
     .article-card__title {
         font-family: var(--font-display);
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         font-weight: 700;
         line-height: 1.25;
     }
 
-    .article-card__description {
+    .article-card:hover .article-card__title {
+        color: var(--color-accent-dark);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .article-card__ages {
         color: var(--color-muted);
         font-size: 0.9rem;
+    }
+
+    /* На телефоне первая карточка крупная, остальные — строками: пять больших фото подряд долго листать */
+    @media (max-width: 640px) {
+        .article-card:not(:first-child) {
+            flex-direction: row;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .article-card:not(:first-child) :global(.cover) {
+            flex: 0 0 42%;
+        }
+
+        .article-card:not(:first-child) .article-card__title {
+            font-size: 1rem;
+        }
     }
 </style>

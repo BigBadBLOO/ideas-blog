@@ -1,0 +1,52 @@
+---
+// Обложка статьи или квеста — листы на столе (public/covers/<id>-*.webp, рисует scripts/covers/build.mjs).
+// Пока обложки нет — верх первого пина статьи.
+import { existsSync } from 'node:fs';
+
+interface Props {
+    id: string;
+    sizes: string;
+    alt?: string;
+    isPriority?: boolean;
+}
+
+const { id, sizes, alt = '', isPriority = false } = Astro.props;
+const hasCover = existsSync(`public/covers/${id}-480.webp`);
+---
+
+<span class="cover">
+    {
+        hasCover ? (
+            <img
+                src={`/covers/${id}-1120.webp`}
+                srcset={`/covers/${id}-480.webp 480w, /covers/${id}-1120.webp 1120w`}
+                sizes={sizes}
+                alt={alt}
+                width="1120"
+                height="700"
+                loading={isPriority ? 'eager' : 'lazy'}
+                fetchpriority={isPriority ? 'high' : 'auto'}
+            />
+        ) : (
+            <img src={`/pins/${id}/1.png`} alt={alt} loading="lazy" width="1000" height="1500" />
+        )
+    }
+</span>
+
+<style>
+    .cover {
+        display: block;
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        border-radius: var(--radius);
+        background: #d9d4cb;
+    }
+
+    .cover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+    }
+</style>

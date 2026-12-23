@@ -2,11 +2,10 @@
 import '@fontsource/rubik/400.css';
 import '@fontsource/rubik/500.css';
 import '@fontsource/rubik/700.css';
-import '@fontsource/rubik/800.css';
 import '@fontsource/caveat/700.css';
 import '@/styles/global.css';
 import Mascot from '@/components/Mascot.astro';
-import { CATEGORIES, SITE } from '@/site.config';
+import { SITE } from '@/site.config';
 
 interface Props {
     title: string;
@@ -36,6 +35,13 @@ const isAdsOn = Object.values(SITE.yandexRtb).some(Boolean);
 const rtbBlocks = JSON.stringify(SITE.yandexRtb);
 const inContentAdEvery = SITE.inContentAdEvery;
 const metrikaId = SITE.yandexMetrikaId;
+// Короткие подписи: на телефоне меню целиком помещается в одну строку
+const NAV = [
+    { href: '/kvesty/', title: 'Квесты' },
+    { href: '/konkursy-i-igry/', title: 'Конкурсы' },
+    { href: '/prazdniki/', title: 'Праздники' },
+    { href: '/magazin/', title: 'Скачать' },
+];
 ---
 
 <!doctype html>
@@ -103,10 +109,9 @@ const metrikaId = SITE.yandexMetrikaId;
         }
         <header class="header">
             <div class="container header__inner">
-                <a class="header__logo" href="/"><Mascot size={40} />{SITE.name}</a>
+                <a class="header__logo" href="/"><Mascot size={32} />{SITE.name}</a>
                 <nav class="header__nav">
-                    {Object.entries(CATEGORIES).map(([slug, category]) => <a href={`/${slug}/`}>{category.title}</a>)}
-                    <a href="/magazin/">Квесты для печати</a>
+                    {NAV.map((item) => <a href={item.href} aria-current={Astro.url.pathname.startsWith(item.href) ? 'true' : undefined}>{item.title}</a>)}
                 </nav>
             </div>
         </header>
@@ -157,8 +162,7 @@ const metrikaId = SITE.yandexMetrikaId;
 <style>
     .header {
         padding: 12px 0;
-        border-bottom: 2px dashed #f3c9a8;
-        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
     }
 
     .header__inner {
@@ -174,17 +178,16 @@ const metrikaId = SITE.yandexMetrikaId;
         align-items: center;
         gap: 8px;
         font-family: var(--font-display);
-        font-size: 1.35rem;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: var(--color-accent);
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--color-text);
         text-decoration: none;
     }
 
     .header__nav {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px;
+        gap: 24px;
     }
 
     .header__nav a {
@@ -192,6 +195,13 @@ const metrikaId = SITE.yandexMetrikaId;
         font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
+    }
+
+    .header__nav a[aria-current] {
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 6px;
     }
 
     .header__nav a:hover {
@@ -210,15 +220,18 @@ const metrikaId = SITE.yandexMetrikaId;
 
         .header__nav {
             flex-wrap: nowrap;
+            justify-content: space-between;
+            gap: 10px;
             width: 100%;
+            padding-bottom: 4px;
             overflow-x: auto;
             scrollbar-width: none;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
         }
     }
 
     .main {
-        padding-top: 32px;
+        padding-top: 24px;
         padding-bottom: 64px;
     }
 

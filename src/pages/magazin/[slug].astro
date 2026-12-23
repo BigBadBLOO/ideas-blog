@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
-import ProductCover from '@/components/ProductCover.astro';
+import Cover from '@/components/Cover.astro';
 import TelegramCta from '@/components/TelegramCta.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getListedProducts, isProductFree } from '@/lib/content';
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { product } = Astro.props;
-const { title, description, theme, ages, price, buyUrl, telegramUrl, pages, coverColor, previews } = product.data;
+const { title, description, ages, price, buyUrl, telegramUrl, pages, previews } = product.data;
 const isFree = isProductFree(product);
 const { Content } = await render(product);
 const jsonLd = [
@@ -30,7 +30,7 @@ const jsonLd = [
 <BaseLayout title={title} description={description} image={previews[0]} jsonLd={jsonLd}>
     <div class="product__breadcrumbs"><Breadcrumbs items={[{ name: 'Квесты для печати', href: '/magazin/' }, { name: title }]} /></div>
     <div class="product">
-        <ProductCover title={title} theme={theme} ages={ages} color={coverColor} />
+        <Cover id={product.id} alt={`Квест «${title}»: распечатанные карточки`} sizes="(max-width: 720px) 92vw, 520px" isPriority />
         <div class="stack">
             <h1>{title}</h1>
             <p class="muted">{description}</p>
@@ -41,7 +41,7 @@ const jsonLd = [
             </ul>
             {
                 isFree ? (
-                    <a class="button" href={telegramUrl ?? `${SITE.telegramBotUrl}?start=${product.id}`} target="_blank" rel="noopener">
+                    <a class="button button--telegram product__button" href={telegramUrl ?? `${SITE.telegramBotUrl}?start=${product.id}`} target="_blank" rel="noopener">
                         Получить бесплатно в Telegram
                     </a>
                 ) : buyUrl ? (
@@ -70,13 +70,26 @@ const jsonLd = [
 <style>
     .product {
         display: grid;
-        grid-template-columns: minmax(220px, 320px) 1fr;
+        grid-template-columns: 1fr 1fr;
         gap: 40px;
         align-items: start;
     }
 
-    .product h1 {
+    .product > .stack {
+        gap: 14px;
+    }
+
+    .product h1,
+    .product .muted {
         margin: 0;
+    }
+
+    .product h1 {
+        font-size: 1.9rem;
+    }
+
+    .product__button {
+        align-self: stretch;
     }
 
     .product__facts {
@@ -106,6 +119,7 @@ const jsonLd = [
 
     @media (max-width: 720px) {
         .product {
+            gap: 20px;
             grid-template-columns: 1fr;
         }
     }

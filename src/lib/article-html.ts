@@ -1,6 +1,7 @@
 // Оформление статьи при сборке (вариант «игровой», research/design/variant-a.png):
 // - «### 7. Название» → шаг с номером в кружке и пунктирным маршрутом между шагами;
 // - цитата внутри шага → «записка» на бумаге (в квестах — с линией отреза);
+// - цитата из трёх и более абзацев → письмо от руки;
 // - «**Ответ:**» → зелёная плашка;
 // - список сразу после «## Подготовка…» / «## Что подготовить…» → чек-лист с галочками.
 // Работает со строкой HTML из article.rendered.html — Markdown-плагины в Astro 7 (satteri) не подключаются.
@@ -17,6 +18,11 @@ const stripTags = (html: string) => html.replace(/<[^>]+>/g, '').trim();
 
 function decorateSegment(segment: string, isInStep: boolean, { isCutLine }: Options) {
     let result = segment.replace(/<p><strong>Ответ:<\/strong>/g, '<p class="answer"><strong>Ответ:</strong>');
+
+    // Длинная цитата — это письмо: Деду Морозу, от штаба агентов
+    result = result.replace(/<blockquote>((?:(?!<\/blockquote>)[\s\S])*)<\/blockquote>/g, (quote, inner: string) =>
+        (inner.match(/<p>/g) ?? []).length >= 3 ? `<blockquote class="letter">${inner}</blockquote>` : quote,
+    );
 
     if (isInStep) {
         result = result.replace(/<blockquote>/g, '<blockquote class="note">');
@@ -40,7 +46,10 @@ export function decorateArticleHtml(html: string, options: Options) {
     let isChecklistNext = false;
 
     for (const match of html.matchAll(HEADING)) {
-        const [whole, level, attributes, inner] = match;
+        const [, level, attributes, rawInner] = match;
+        // «7–9 лет» не разрывать на переносе
+        const inner = rawInner.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+        const whole = `<h${level}${attributes}>${inner}</h${level}>`;
         let segment = decorateSegment(html.slice(cursor, match.index), isInStep, options);
 
         if (isChecklistNext) {
@@ -61,7 +70,7 @@ export function decorateArticleHtml(html: string, options: Options) {
         }
 
         isChecklistNext = level === '2' && CHECKLIST_HEADING.test(stripTags(inner));
-        cursor = match.index + whole.length;
+        cursor = match.index + match[0].length;
     }
 
     let tail = decorateSegment(html.slice(cursor), isInStep, options);
@@ -71,17 +80,4 @@ export function decorateArticleHtml(html: string, options: Options) {
     }
 
     return output + tail;
-}
-
-// «Новогодний квест…: 12 загадок и письмо…» → выделяем «12 загадок» маркером
-export function splitTitleHighlight(title: string): [string, string, string] {
-    const match = title.match(/:\s*(\d+\s+[а-яё]+)/i) ?? title.match(/^(\d+\s+[а-яё]+)/i);
-
-    if (!match || match.index === undefined) {
-        return [title, '', ''];
-    }
-
-    const start = title.indexOf(match[1], match.index);
-
-    return [title.slice(0, start), match[1], title.slice(start + match[1].length)];
 }

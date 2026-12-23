@@ -18,7 +18,7 @@ const jsonLd = [getBreadcrumbJsonLd([{ name: title, path: `/${category}/` }])];
 ---
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
-    <div class="stack">
+    <div class="stack listing">
         <Breadcrumbs items={[{ name: title }]} />
         <h1>{title}</h1>
         <p class="muted content">{description}</p>
