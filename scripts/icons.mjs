@@ -1,12 +1,12 @@
-// Иконки сайта и картинка для соцсетей из знака (src/components/Mascot.astro) и обложки.
-// Usage: node scripts/icons.mjs → public/favicon.ico, favicon-32.png, apple-touch-icon.png, icon-512.png, og.png
+// Иконки сайта и картинка для соцсетей из знака (src/lib/fox.ts) и обложки; аватар канала и бота.
+// Usage: node scripts/icons.mjs → public/favicon.ico, favicon-32.png, apple-touch-icon.png, icon-512.png, og.png; research/design/avatar.png
 import { realpathSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { FOX_HEAD, FOX_HEAD_VIEWBOX, FOX_NOTE } from '../src/lib/fox.ts';
 
 const sharp = createRequire(realpathSync('node_modules/astro/package.json'))('sharp');
-const component = await readFile('src/components/Mascot.astro', 'utf8');
-const shapes = component.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1];
+const shapes = `<svg width="64" height="64" viewBox="${FOX_HEAD_VIEWBOX}">${FOX_HEAD}</svg>`;
 const icon = (padding, background) => {
     const size = 64 + padding * 2;
 
@@ -41,4 +41,12 @@ await sharp('public/covers/mini-kvest-tajna-propavshego-podarka-1120.webp')
     .composite([{ input: caption }])
     .png({ palette: true })
     .toFile('public/og.png');
+// Аватар: Telegram обрезает его по кругу, поэтому уши — с запасом от края
+await sharp(
+    Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="-28 -20 256 256"><rect x="-28" y="-20" width="256" height="256" fill="#f2d9a8"/>${FOX_NOTE}</svg>`,
+    ),
+)
+    .png()
+    .toFile('research/design/avatar.png');
 console.log('✓ иконки и og.png');

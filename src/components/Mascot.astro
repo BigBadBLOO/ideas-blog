@@ -1,17 +1,15 @@
 ---
-// Знак «Квестовичок» — голова Лиса в три цвета. Только в шапке и в нижнем призыве; для скринридеров скрыт.
+// Знак «Квестовичок» — Лис (src/lib/fox.ts). В шапке — голова, в нижнем призыве — с запиской; для скринридеров скрыт.
+import { FOX_HEAD, FOX_HEAD_VIEWBOX, FOX_NOTE, FOX_NOTE_VIEWBOX } from '@/lib/fox';
+
 interface Props {
     size?: number;
+    hasNote?: boolean;
 }
 
-const { size = 36 } = Astro.props;
+const { size = 36, hasNote = false } = Astro.props;
+const viewBox = hasNote ? FOX_NOTE_VIEWBOX : FOX_HEAD_VIEWBOX;
+const [, , width, height] = viewBox.split(' ').map(Number);
 ---
 
-<svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M7 5l17 11h16L57 5l2 27-14 18-13 10-13-10L5 32z" fill="#e4622a"></path>
-    <path d="M5 32l17 5 10 14 10-14 17-5-14 18-13 10-13-10z" fill="#fff4e6"></path>
-    <path d="M13 14l9 6-8 7zM51 14l-9 6 8 7z" fill="#1e2227"></path>
-    <path d="M27 51h10l-5 7z" fill="#1e2227"></path>
-    <circle cx="22" cy="31" r="3.2" fill="#1e2227"></circle>
-    <circle cx="42" cy="31" r="3.2" fill="#1e2227"></circle>
-</svg>
+<svg width={size} height={Math.round((size * height) / width)} viewBox={viewBox} aria-hidden="true" set:html={hasNote ? FOX_NOTE : FOX_HEAD} />

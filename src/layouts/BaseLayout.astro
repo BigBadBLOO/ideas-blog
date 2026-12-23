@@ -109,7 +109,7 @@ const NAV = [
         }
         <header class="header">
             <div class="container header__inner">
-                <a class="header__logo" href="/"><Mascot size={32} />{SITE.name}</a>
+                <a class="header__logo" href="/"><Mascot size={36} />{SITE.name}</a>
                 <nav class="header__nav">
                     {NAV.map((item) => <a href={item.href} aria-current={Astro.url.pathname.startsWith(item.href) ? 'true' : undefined}>{item.title}</a>)}
                 </nav>
