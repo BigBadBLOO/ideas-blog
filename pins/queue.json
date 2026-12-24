@@ -1931,8 +1931,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-4-6-let/1.png",
     "imagePath": "public/pins/kvest-dlya-detej-4-6-let/1.png",
     "template": "list",
-    "status": "pending",
-    "scheduledFor": "2026-12-24T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-24T14:00:00+03:00",
+    "pinId": "617626536449518536",
+    "publishedAt": "2026-12-24T11:15:51.808Z"
   },
   {
     "id": "shifry-dlya-detej-2",
