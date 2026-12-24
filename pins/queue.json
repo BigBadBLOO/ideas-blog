@@ -1915,8 +1915,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/novogodnij-kvest-dlya-detej/17.png",
     "imagePath": "public/pins/novogodnij-kvest-dlya-detej/17.png",
     "template": "collage",
-    "status": "pending",
-    "scheduledFor": "2026-12-24T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-24T09:00:00+03:00",
+    "pinId": "617626536449516220",
+    "publishedAt": "2026-12-24T06:16:02.233Z"
   },
   {
     "id": "kvest-dlya-detej-4-6-let-1",
