@@ -1963,8 +1963,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-7-8-let/5.png",
     "imagePath": "public/pins/kvest-dlya-detej-7-8-let/5.png",
     "template": "collage",
-    "status": "pending",
-    "scheduledFor": "2026-12-25T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-25T09:00:00+03:00",
+    "pinId": "617626536449530682",
+    "publishedAt": "2026-12-25T06:15:54.676Z"
   },
   {
     "id": "konkursy-na-den-rozhdeniya-10-let-6",
