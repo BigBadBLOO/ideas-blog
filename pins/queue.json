@@ -1979,8 +1979,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-den-rozhdeniya-10-let/6.png",
     "imagePath": "public/pins/konkursy-na-den-rozhdeniya-10-let/6.png",
     "template": "photo",
-    "status": "pending",
-    "scheduledFor": "2026-12-25T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-25T14:00:00+03:00",
+    "pinId": "617626536449532797",
+    "publishedAt": "2026-12-25T11:15:51.823Z"
   },
   {
     "id": "scenarij-dnya-rozhdeniya-rebenka-doma-8",
