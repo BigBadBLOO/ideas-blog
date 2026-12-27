@@ -519,4 +519,41 @@ def cake(job, rnd):
     return dict(loc=(0, -78, 30), at=(0, 2, 14.5), lens=42)
 
 
-SETS = dict(tracks=tracks, blocks=blocks, stars=stars, cork=cork, door=door, fridge=fridge, garland=garland, underTree=underTree, bowl=bowl, bowling=bowling, envelopes=envelopes, cups=cups, bridge=bridge, lava=lava, cake=cake)
+def plane(color, x, y, z, r, tilt=0, s=1):
+    # бумажный самолётик: два крыла и киль, нос по +Y
+    m = paint(color, 0.8)
+    nose, tail = (0, 9, 0), -7
+    objs = [
+        mesh([nose, (-7, tail, 1.6), (-0.7, tail, 0.6)], [(0, 1, 2)], m, False),
+        mesh([nose, (0.7, tail, 0.6), (7, tail, 1.6)], [(0, 1, 2)], m, False),
+        mesh([nose, (-0.7, tail, 0.6), (0, tail, -2.6)], [(0, 1, 2)], m, False),
+        mesh([nose, (0, tail, -2.6), (0.7, tail, 0.6)], [(0, 1, 2)], m, False),
+    ]
+    for o in objs:
+        o.modifiers.new('s', 'SOLIDIFY').thickness = 0.08
+    group(objs, x, y, r, z, s)
+    objs[0].parent.rotation_euler.x = math.radians(tilt)
+
+
+def runway(job, rnd):
+    ground('#a9bd93', 0.95)
+    strip = box((200, 25, 0.2), (0, 2, 0.05), paint('#5d636c', 0.9), 0.05)
+    white = paint('#f7f5ee', 0.8)
+    for x in range(-52, 53, 13):
+        box((7, 1.3, 0.1), (x, 2, 0.2), white, 0.02)
+    for y in (-9.2, 13.2):
+        box((200, 0.7, 0.1), (0, y, 0.2), white, 0.02)
+    plane('#fbfaf5', -16, 4, 2.8, -78, 0, 1.15)
+    plane(RED, 9, 9, 7.5, -66, 8, 1.0)
+    plane(YELLOW, 25, 0.5, 2.6, -100, 0, 0.95)
+    note(job['cards'][0], 1, -11.5, 0.35, -4, 0, 1.0, 0.4)
+    gold = paint('#d9a93a', 0.3, Metallic=1.0)
+    for x, y, r in ((-23, -12, 12), (24, -12.5, -10)):
+        ribbon = box((3.4, 7, 0.15), (x, y + 5.2, 0.45), paint(BLUE, 0.7), 0.03, 0)
+        rod(3.3, 0.5, (x, y, 0.6), gold, bevel=0.15)
+        cutout(star(), 0.25, paint('#f6e2a0', 0.3, Metallic=1.0), (x, y, 0.85), r, 0.04, 2)
+    studio(0.65, 3.4, (-60, 40, 80), 3)
+    return dict(loc=(0, -34, 54), at=(1, -1.2, 0), lens=33)
+
+
+SETS = dict(runway=runway, tracks=tracks, blocks=blocks, stars=stars, cork=cork, door=door, fridge=fridge, garland=garland, underTree=underTree, bowl=bowl, bowling=bowling, envelopes=envelopes, cups=cups, bridge=bridge, lava=lava, cake=cake)

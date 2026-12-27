@@ -9,12 +9,17 @@ import { SITE } from '@/site.config';
 
 // Главная собирается при каждом деплое, поэтому сезонный блок меняется сам по датам season у статей.
 const listed = await getListedArticles();
-const seasonal = listed.filter((article) => isInSeason(article.data.season)).slice(0, 6);
+const seasonal = listed.filter((article) => isInSeason(article.data.season)).slice(0, 7);
 const articles = listed.filter((article) => !seasonal.includes(article)).slice(0, 9);
 
 // Первым — квест, который сезонные статьи чаще всего предлагают главным (он же на фото вверху страницы).
 const getSeasonalRank = (id: string) => seasonal.filter((article) => article.data.products[0]?.id === id).length;
 const products = (await getListedProducts()).sort((a, b) => getSeasonalRank(b.id) - getSeasonalRank(a.id));
+
+const SEASONAL_OCCASIONS = [
+    { id: 'novogodnij-kvest-dlya-detej', title: 'Новый год', href: '/kvesty/novogodnij-kvest-dlya-detej/' },
+    { id: 'konkursy-na-23-fevralya-dlya-detej', title: '23 февраля', href: '/konkursy-i-igry/konkursy-na-23-fevralya-dlya-detej/' },
+];
 
 // Самый короткий путь к готовому сценарию: по возрасту или по поводу
 const PICKS = [
@@ -29,7 +34,8 @@ const PICKS = [
     {
         title: 'Какой повод?',
         links: [
-            { title: 'Новый год', href: '/kvesty/novogodnij-kvest-dlya-detej/' },
+            // сезонные поводы видны только в своё окно (season у статьи)
+            ...SEASONAL_OCCASIONS.filter(({ id }) => seasonal.some((article) => article.id === id)),
             { title: 'День рождения', href: '/prazdniki/scenarij-dnya-rozhdeniya-rebenka-doma/' },
             { title: 'Просто поиграть', href: '/konkursy-i-igry/igry-na-den-rozhdeniya-dlya-detej/' },
         ],

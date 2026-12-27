@@ -282,7 +282,9 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
         continue;
     }
 
-    const color = data.season ? SEASON_COLOR : (CATEGORY_COLORS[data.category] ?? '#ff6b2c');
+    // Новогодние статьи — пик в ноябре–январе; у них своя доска. 23 Февраля и другие сезонные идут на доску праздников
+    const isNewYear = ['11', '12', '01'].includes(data.season?.peak?.slice(0, 2));
+    const color = isNewYear ? SEASON_COLOR : (CATEGORY_COLORS[data.category] ?? '#ff6b2c');
     const context = { color, items: getItems(body), previews: await getPreviews(data.products ?? []), cover: await getCover(slug) };
     const pinDir = join(PINS_DIR, slug);
 
@@ -317,7 +319,7 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
             title: pinTitle.slice(0, 100),
             description,
             altText: pinTitle,
-            board: data.season ? BOARDS.season : (BOARDS[data.category] ?? BOARDS.kvesty),
+            board: isNewYear ? BOARDS.season : data.season ? BOARDS.prazdniki : (BOARDS[data.category] ?? BOARDS.kvesty),
             link: `${SITE_URL}/${data.category}/${slug}/?utm_source=pinterest&utm_medium=pin&utm_content=${id}`,
             imageUrl: `${SITE_URL}${imagePath}`,
             imagePath: `public${imagePath}`,

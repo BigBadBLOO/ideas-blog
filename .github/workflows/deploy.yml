@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Сезонные блоки главной считаются при сборке: пересобираем раз в сутки, ночью по Москве
+    - cron: '20 0 * * *'
 
 permissions:
   contents: read
