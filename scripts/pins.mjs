@@ -305,7 +305,7 @@ for (const file of (await readdir(ARTICLES_DIR)).filter((name) => name.endsWith(
 
         if (isRenderingImages) {
             const htmlPath = join(workDir, `${id}.html`);
-            await writeFile(htmlPath, `<!doctype html><html lang="ru"><head><meta charset="utf-8"></head><body>${template({ ...context, title: pinTitle })}</body></html>`);
+            await writeFile(htmlPath, `<!doctype html><html lang="ru"><head><meta charset="utf-8"></head><body>${template({ ...context, title: pinTitle.replace(/(\d) (?=марта|февраля)/g, '$1\u00a0') })}</body></html>`);
             await screenshot(htmlPath, resolve(`public${imagePath}`), PIN.width, PIN.height);
         }
 

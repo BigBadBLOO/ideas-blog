@@ -76,6 +76,7 @@ publishedAt: 2026-09-27
 - `/konkursy-i-igry/konkursy-na-novyj-god-dlya-detej/` — новогодние конкурсы для детей
 - `/konkursy-i-igry/konkursy-na-den-rozhdeniya-10-let/` — 20 конкурсов на ДР 10 лет
 - `/kvesty/kvest-dlya-detej-7-8-let/` — космический квест для 7–8 лет, 12 заданий
+- `/konkursy-i-igry/konkursy-na-8-marta-dlya-detej/` — 15 конкурсов на 8 марта и квест для мамы
 - `/konkursy-i-igry/konkursy-na-23-fevralya-dlya-detej/` — 15 конкурсов на 23 февраля и мини-квест с шифрами
 - `/kvesty/kvest-dlya-detej-4-6-let/` — квест для 4–6 лет без чтения, 10 карточек с картинками
 - `/kvesty/shifry-dlya-detej/` — 15 шифров для детей с ключами и ответами

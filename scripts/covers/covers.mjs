@@ -78,6 +78,7 @@ export const COVERS = {
     'kvest-dlya-detej-10-12-let': { set: 'cork', cards: [letter('Новобранец!', 'Штаб начинает операцию «Код именинника». Твоё первое задание — найти тайник.', 'Его адрес зашифрован: каждая буква заменена её номером в алфавите.'), slip(code('18 – 32 – 12<br>9 – 1 – 12')), slip(code('ЛЬЛ Е ЖЛЕГРЗ'))] },
     'kvest-dlya-detej-7-8-let': { set: 'stars', cards: [slip(code('26 – 12 – 1 – 22'))] },
     'kvest-dlya-detej-4-6-let': { set: 'tracks', cards: [picture(3)] },
+    'konkursy-na-8-marta-dlya-detej': { set: 'tulips', cards: [slip('<p class="code" style="font-size:210px;text-align:center">ОЛАКРЕЗ</p>')] },
     'konkursy-na-23-fevralya-dlya-detej': { set: 'runway', cards: [slip(code('19–21–14–12–1'))] },
     'kvest-dlya-detej-na-den-rozhdeniya-doma': { set: 'door', cards: [slip('<p>Кто приходит, кто уходит — все её за ручку водят.</p>')] },
     'zadaniya-dlya-kvesta': { set: 'fridge', cards: [slip(code('ПОД 100ЛОМ')), slip('<p>Не лает, не кусает, а в дом не пускает.</p>'), slip(code('5–3–6–18–30'))] },

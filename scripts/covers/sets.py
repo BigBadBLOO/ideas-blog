@@ -556,4 +556,62 @@ def runway(job, rnd):
     return dict(loc=(0, -34, 54), at=(1, -1.2, 0), lens=33)
 
 
-SETS = dict(runway=runway, tracks=tracks, blocks=blocks, stars=stars, cork=cork, door=door, fridge=fridge, garland=garland, underTree=underTree, bowl=bowl, bowling=bowling, envelopes=envelopes, cups=cups, bridge=bridge, lava=lava, cake=cake)
+def tulips(job, rnd):
+    cyc('#f3d27a', 30)
+    side = []
+    pts = [(4.2, -0.6), (4.8, 0), (6.4, 3.5), (6.7, 7), (5.8, 11), (4.4, 14), (4.0, 16), (4.7, 17.6), (5.6, 19)]
+    for p0, p1, p2, p3 in zip(pts, pts[1:], pts[2:], pts[3:]):
+        for i in range(10):
+            t = i / 10
+            side.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(p0, p1, p2, p3)))
+    lathe([(0, 0)] + side + [(4.7, 17.6), (4.3, 17.6), (3.6, 16), (3.9, 14), (0, 12)], (3, 4, 0), paint(TEAL, 0.2, Coat_Weight=0.5))
+    green, leaf = paint('#5c8f4e', 0.6), paint('#4b8048', 0.55)
+
+    def bud(col, size=1):
+        m = paint(col, 0.5)
+        objs = []
+        for ring, (rad, h, tilt) in enumerate(((0.9, 6.0, 5), (1.35, 5.6, 11))):
+            for k in range(3):
+                a = 2 * math.pi * k / 3 + ring * math.pi / 3
+                o = ball(1, (rad * math.cos(a), rad * math.sin(a), h / 2), m, (1.15, 1.95, h / 2))
+                o.rotation_euler = (0, math.radians(tilt), a)
+                objs.append(o)
+        e = D.objects.new('bud', None)
+        bpy.context.collection.objects.link(e)
+        for o in objs:
+            o.parent = e
+        e.scale = (size, size, size)
+        return e
+
+    base = Vector((3, 4, 15))
+    for x, y, z, col in ((-9, 5, 26, RED), (-3.5, 2, 31, PINK), (3, 6, 34, '#fff6ea'), (9.5, 2, 31, ORANGE), (15.5, 5, 25.5, RED), (3.8, -1, 25, '#b45fa0')):
+        top = Vector((x, y, z))
+        mid = base.lerp(top, 0.55) + Vector((-(x - 3) * 0.12, 0, 1.5))
+        curve([tuple(base), tuple(mid), tuple(top)], 0.38, green)
+        b = bud(col)
+        b.location = top - Vector((0, 0, 0.4))
+        b.rotation_euler = (0, math.radians((x - 3) * 2.2), 0)
+    for sx, lean, h in ((-1, 9, 15), (1, 10, 13), (-0.4, 5, 19), (0.6, 6, 18)):
+        verts, faces = [], []
+        for i in range(21):
+            t = i / 20
+            w = 1.9 * math.sin(math.pi * min(1, t * 0.93 + 0.07)) ** 0.8
+            for s in (-1, 0, 1):
+                verts.append((sx * lean * t ** 1.7 * (1 if abs(sx) == 1 else 1.4), s * w * 0.5 - 1, h * math.sin(t * 1.75) + abs(s) * 0.35))
+        for i in range(20):
+            for s in (0, 1):
+                a = i * 3 + s
+                faces.append((a, a + 3, a + 4, a + 1))
+        o = mesh(verts, faces, leaf)
+        o.location = (3 + sx * 1.5, 3, 15)
+        o.rotation_euler.z = math.radians(25 * sx)
+        o.modifiers.new('d', 'SOLIDIFY').thickness = 0.12
+    note(job['cards'][0], -19, 0, 7.4, 9, 74, 1.3, 0.4)
+    gift(dict(x=22, y=2, r=-16, w=12, h=10, d=8, color='#ffffff', ribbon=RED), rnd)
+    for x, y, r, c in ((-6, -10, 20, RED), (12, -11, -30, PINK), (-27, -9, 60, '#ffffff'), (19, -13, 10, ORANGE)):
+        o = cutout(heart(), 0.12, paint(c, 0.8), (x, y, 0.05), r, 0.02, 1.5)
+    studio(0.7, 3.1, (-60, -50, 85), 5)
+    return dict(loc=(0, -92, 46), at=(1, 0, 18.6), lens=46)
+
+
+SETS = dict(tulips=tulips, runway=runway, tracks=tracks, blocks=blocks, stars=stars, cork=cork, door=door, fridge=fridge, garland=garland, underTree=underTree, bowl=bowl, bowling=bowling, envelopes=envelopes, cups=cups, bridge=bridge, lava=lava, cake=cake)
