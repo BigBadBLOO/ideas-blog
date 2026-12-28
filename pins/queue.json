@@ -2091,8 +2091,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/shifry-dlya-detej/4.png",
     "imagePath": "public/pins/shifry-dlya-detej/4.png",
     "template": "photo",
-    "status": "pending",
-    "scheduledFor": "2026-12-28T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-28T14:00:00+03:00",
+    "pinId": "617626536449591928",
+    "publishedAt": "2026-12-28T11:16:01.653Z"
   },
   {
     "id": "konkursy-na-den-rozhdeniya-10-let-7",
