@@ -2139,8 +2139,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/scenarij-dnya-rozhdeniya-rebenka-doma/9.png",
     "imagePath": "public/pins/scenarij-dnya-rozhdeniya-rebenka-doma/9.png",
     "template": "list",
-    "status": "pending",
-    "scheduledFor": "2026-12-29T14:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-29T14:00:00+03:00",
+    "pinId": "617626536449612069",
+    "publishedAt": "2026-12-29T11:15:54.986Z"
   },
   {
     "id": "zadaniya-dlya-kvesta-9",
