@@ -2155,8 +2155,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/zadaniya-dlya-kvesta/9.png",
     "imagePath": "public/pins/zadaniya-dlya-kvesta/9.png",
     "template": "list",
-    "status": "pending",
-    "scheduledFor": "2026-12-29T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-29T20:00:00+03:00",
+    "pinId": "617626536449616806",
+    "publishedAt": "2026-12-29T17:15:53.489Z"
   },
   {
     "id": "kvest-dlya-detej-4-6-let-4",
