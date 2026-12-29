@@ -2123,8 +2123,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-7-8-let/7.png",
     "imagePath": "public/pins/kvest-dlya-detej-7-8-let/7.png",
     "template": "number",
-    "status": "pending",
-    "scheduledFor": "2026-12-29T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-29T09:00:00+03:00",
+    "pinId": "617626536449608927",
+    "publishedAt": "2026-12-29T06:15:55.604Z"
   },
   {
     "id": "scenarij-dnya-rozhdeniya-rebenka-doma-9",
