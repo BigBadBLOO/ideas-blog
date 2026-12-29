@@ -5,5 +5,5 @@ import { SITE } from './src/site.config';
 export default defineConfig({
     site: SITE.url,
     trailingSlash: 'always',
-    integrations: [sitemap({ filter: (page) => !page.includes('/admin/') })],
+    integrations: [sitemap({ filter: (page) => !/\/(admin|oferta)\//.test(page) })],
 });
