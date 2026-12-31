@@ -2219,8 +2219,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/kvest-dlya-detej-7-8-let/8.png",
     "imagePath": "public/pins/kvest-dlya-detej-7-8-let/8.png",
     "template": "photo",
-    "status": "pending",
-    "scheduledFor": "2026-12-31T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2026-12-31T09:00:00+03:00",
+    "pinId": "617626536449646413",
+    "publishedAt": "2026-12-31T06:15:50.498Z"
   },
   {
     "id": "igry-na-den-rozhdeniya-dlya-detej-10",
