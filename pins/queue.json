@@ -2299,8 +2299,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-den-rozhdeniya-10-let/9.png",
     "imagePath": "public/pins/konkursy-na-den-rozhdeniya-10-let/9.png",
     "template": "list",
-    "status": "pending",
-    "scheduledFor": "2027-01-01T20:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2027-01-01T20:00:00+03:00",
+    "pinId": "617626536449673201",
+    "publishedAt": "2027-01-01T17:15:53.558Z"
   },
   {
     "id": "konkursy-na-23-fevralya-dlya-detej-1",
