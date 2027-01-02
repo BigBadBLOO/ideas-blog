@@ -2315,8 +2315,10 @@
     "imageUrl": "https://kvestovichok.ru/pins/konkursy-na-23-fevralya-dlya-detej/1.png",
     "imagePath": "public/pins/konkursy-na-23-fevralya-dlya-detej/1.png",
     "template": "number",
-    "status": "pending",
-    "scheduledFor": "2027-01-02T09:00:00+03:00"
+    "status": "published",
+    "scheduledFor": "2027-01-02T09:00:00+03:00",
+    "pinId": "617626536449686581",
+    "publishedAt": "2027-01-02T06:15:46.634Z"
   },
   {
     "id": "kvest-dlya-detej-7-8-let-9",
